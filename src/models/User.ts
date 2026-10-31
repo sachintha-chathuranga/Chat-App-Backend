@@ -1,7 +1,14 @@
-import {DataTypes} from 'sequelize';
+import {DataTypes, Model, Optional} from 'sequelize';
 import db from '../config/db';
+import {UserAttributes} from '../types/user';
 
-const User = db.define(
+interface UserCreationAttributes
+	extends Optional<
+		UserAttributes,
+		'user_id' | 'about' | 'phone' | 'password' | 'profil_pic' | 'status' | 'refresh_token' | 'fname' | 'lname' | 'email'
+	> {}
+
+const User = db.define<Model<UserAttributes, UserCreationAttributes>>(
 	'user',
 	{
 		user_id: {

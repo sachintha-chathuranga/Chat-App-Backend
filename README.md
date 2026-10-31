@@ -16,11 +16,13 @@ This is a backend code for chat app. which handle the request comming from front
     DB_HOST=localhost
     DB_PORT=3306("you can replace this with your database port")
     DB_DIALECT=mysql
+    AWS_REGION="Replace this with your own aws region"
     AWS_ACCESS_KEY_ID="Replace this with your own aws access key id"
     AWS_SECRET_ACCESS_KEY="Replace this with your own aws secret access key"
     S3_BUCKET="Replace this with your own aws bucket name"
     ACCESS_TOKEN_SECRET="For this you can give any secret key you want"
     REFRESH_TOKEN_SECRET="For this also you can give any secret you want"
+    NODE_ENV=development
     
 3.run the command `npm install`. this will install all the dependency.
 

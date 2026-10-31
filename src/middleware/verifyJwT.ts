@@ -1,5 +1,5 @@
 import {NextFunction, Request, Response} from 'express';
-import jwt, { JwtPayload } from 'jsonwebtoken';
+import jwt, {JwtPayload} from 'jsonwebtoken';
 import env from '../config/env';
 
 const verifyJWT = (req: Request, res: Response, next: NextFunction) => {

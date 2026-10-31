@@ -1,4 +1,4 @@
-export type User = {
+export type UserAttributes = {
 	user_id: number;
 	about: string;
 	fname: string;
@@ -8,5 +8,5 @@ export type User = {
 	password: string;
 	profil_pic: string;
 	status: boolean;
-	refresh_token: string;
+	refresh_token: string | null;
 };

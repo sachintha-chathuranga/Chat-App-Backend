@@ -1,14 +1,17 @@
-const snakeKeys = require('snakecase-keys');
-const {User} = require('../models');
+import {Request, Response} from 'express';
+import {QueryTypes} from 'sequelize';
+import snakeKeys from 'snakecase-keys';
+import db from '../config/db';
+import models from '../models';
+import handleError from '../utils/errorHandler';
 const bcrypt = require('bcrypt');
-const {db} = require('../config/db');
 
 // --create User, Only for web app
-exports.createUser = async (req, res) => {
+export const createUser = async (req: Request, res: Response) => {
 	try {
 		const salt = await bcrypt.genSalt(10);
 		const hashPass = await bcrypt.hash(req.body.password, salt);
-		const newUser = await User.create({
+		const newUser = await models.User.create({
 			fname: req.body.fname,
 			lname: req.body.lname,
 			email: req.body.email,
@@ -16,81 +19,42 @@ exports.createUser = async (req, res) => {
 		});
 		!newUser ? res.status(400).json('user not created') : res.status(200).json(null);
 	} catch (error) {
-		let errors = [];
-
-		switch (error.name) {
-			case 'SequelizeValidationError':
-				error.errors.map((e) => {
-					switch (e.message) {
-						case 'Validation isAlpha on fname failed':
-							errors.push('Please enter only alphabetic characters in first name field!');
-							break;
-						case 'Validation isAlpha on lname failed':
-							errors.push('Please enter only alphabetic characters in last name field!');
-							break;
-						case 'Validation isEmail on email failed':
-							errors.push('Invalid type of Email Address!');
-							break;
-					}
-				});
-				return res.status(401).json(errors[0]);
-			case 'SequelizeUniqueConstraintError':
-				return res.status(402).json('Email Alredy Exist. Try Another One!');
-		}
-		res.status(403).json(error.message);
+		res.status(403).json(handleError(error));
 	}
 };
 
 // --update user,
-exports.updateUser = async (req, res) => {
+export const updateUser = async (req: Request, res: Response) => {
 	try {
 		if (req.body.password) {
 			const salt = await bcrypt.genSalt(10);
 			req.body.password = await bcrypt.hash(req.body.password, salt);
 		}
-		const user = await User.findOne({
+		const user = await models.User.findOne({
 			attributes: {
 				exclude: ['refresh_token', 'password'],
 			},
-			where: {user_id: req.user.user_id},
+			where: {user_id: req.user?.user_id},
 		});
-		const state = await user.update({...snakeKeys(req.body)});
-		!state
-			? res.status(400).json('user not update')
-			: res.status(200).json({
-					...user.dataValues,
-					access_token: req.headers['authorization'].split(' ')[1],
-			  });
-	} catch (error) {
-		let errors = [];
-
-		switch (error.name) {
-			case 'SequelizeValidationError':
-				error.errors.map((e) => {
-					switch (e.message) {
-						case 'Validation isAlpha on fname failed':
-							errors.push('Please enter only alphabetic characters in first name field!');
-							break;
-						case 'Validation isAlpha on lname failed':
-							errors.push('Please enter only alphabetic characters in last name field!');
-							break;
-						case 'Validation isEmail on email failed':
-							errors.push('Invalid type of Email Address!');
-							break;
-					}
-				});
-				return res.status(401).json(errors[0]);
-			case 'SequelizeUniqueConstraintError':
-				return res.status(402).json('Email Alredy Exist. Try Another One!');
+		if (user) {
+			const state = await user.update({...snakeKeys(req.body)});
+			const barierToken = req.headers['authorization'];
+			!state
+				? res.status(400).json('user not update')
+				: res.status(200).json({
+						...user.dataValues,
+						access_token: barierToken?.split(' ')[1],
+				  });
 		}
-		res.status(403).json(error.message);
+	} catch (error) {
+		res.status(500).json(handleError(error));
 	}
 };
 
 // get a user by id or params
-exports.getUser = async (req, res) => {
+export const getUser = async (req: Request, res: Response) => {
 	try {
-		const user = await User.findOne({
+		const user = await models.User.findOne({
 			attributes: {
 				exclude: ['password', 'email', 'refresh_token'],
 			},
@@ -98,14 +62,14 @@ exports.getUser = async (req, res) => {
 		});
 		!user ? res.status(404).json('User Not Found') : res.status(200).json(user);
 	} catch (error) {
-		res.status(500).json(error.message);
+		res.status(500).json(handleError(error));
 	}
 };
 
 //  get all
-exports.getFriends = async (req, res) => {
+export const getFriends = async (req: Request, res: Response) => {
 	const limit = 15;
-	const offset = req.query.index ? limit * (parseInt(req.query.index) - 1) : 0;
+	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 
 	try {
 		const friends = await db.query(
@@ -121,11 +85,11 @@ exports.getFriends = async (req, res) => {
 			WHERE u.user_id != :userId LIMIT :limit OFFSET :offset;`,
 			{
 				replacements: {
-					userId: req.user.user_id,
+					userId: req.user?.user_id,
 					limit,
 					offset,
 				},
-				type: db.QueryTypes.SELECT,
+				type: QueryTypes.SELECT,
 			}
 		);
 
@@ -136,9 +100,9 @@ exports.getFriends = async (req, res) => {
 };
 
 // get all recent chating friends
-exports.getRecentFriends = async (req, res) => {
+export const getRecentFriends = async (req: Request, res: Response) => {
 	const limit = 15;
-	const offset = req.query.index ? limit * (parseInt(req.query.index) - 1) : 0;
+	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 
 	try {
 		const friends = await db.query(
@@ -178,11 +142,11 @@ exports.getRecentFriends = async (req, res) => {
 			WHERE u.user_id != :userId ORDER BY m.createdAt DESC LIMIT :limit OFFSET :offset;`,
 			{
 				replacements: {
-					userId: req.user.user_id,
+					userId: req.user?.user_id,
 					limit,
 					offset,
 				},
-				type: db.QueryTypes.SELECT,
+				type: QueryTypes.SELECT,
 			}
 		);
 
@@ -192,11 +156,11 @@ exports.getRecentFriends = async (req, res) => {
 	}
 };
 
-exports.searhFriends = async (req, res) => {
-	const requestedUserId = req.user.user_id;
+export const searhFriends = async (req: Request, res: Response) => {
+	const requestedUserId = req.user?.user_id;
 	const search = req.body.name;
 	const limit = 15;
-	const offset = req.query.index ? limit * (parseInt(req.query.index) - 1) : 0;
+	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 	try {
 		const friends = await db.query(
 			`
@@ -232,7 +196,7 @@ exports.searhFriends = async (req, res) => {
 					limit,
 					offset,
 				},
-				type: db.QueryTypes.SELECT,
+				type: QueryTypes.SELECT,
 			}
 		);
 		res.status(200).json(friends);
@@ -243,23 +207,23 @@ exports.searhFriends = async (req, res) => {
 };
 
 // --delete user, Only for web app
-exports.deleteUser = async (req, res) => {
+export const deleteUser = async (req: Request, res: Response) => {
 	try {
-		const user = await User.findOne({
+		const user = await models.User.findOne({
 			where: {user_id: req.body.user_id},
 		});
 		if (user) {
-			const validPassword = await bcrypt.compare(req.body.password, user.password);
+			const validPassword = await bcrypt.compare(req.body.password, user.get('password'));
 			if (validPassword) {
-				const state = await user.destroy();
-				state ? res.status(200).json('success') : res.status(403).json('Database errorr, try again later');
+				await user.destroy();
+				res.status(200).json('success');
 			} else {
-				res.status(401).json('wrong password');
+				res.status(401).json('Incorrect password');
 			}
 		} else {
 			res.status(402).json('There is no any Account for this Email.');
 		}
 	} catch (error) {
-		res.status(500).json(errorr.message);
+		res.status(500).json(handleError(error));
 	}
 };

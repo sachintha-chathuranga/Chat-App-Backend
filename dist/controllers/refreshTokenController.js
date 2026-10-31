@@ -21,7 +21,7 @@ exports.updateAccessToken = async (req, res) => {
         jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, decoded) => {
             if (err || user.dataValues.user_id !== decoded.user_id) {
                 user.update({ status: false, refresh_token: null });
-                res.clearCookie('jwt', { httpOnly: true, samesite: 'None', secure: true, maxAge: 24 * 60 * 60 * 1000 });
+                res.clearCookie('jwt', cookieOptions);
                 return res.status(403).json('unautherize');
             }
             const accessToken = jwt.sign(user.dataValues, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '1min' });

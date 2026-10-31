@@ -1,12 +1,8 @@
-import type {Request, Response, NextFunction} from 'express';
+import type {NextFunction, Request, Response} from 'express';
+import {cookieOptions} from '../config/cookie';
 
 const clearCookie = (_req: Request, res: Response, next: NextFunction) => {
-	res.clearCookie('jwt', {
-		httpOnly: true,
-		sameSite: 'none',
-		secure: true,
-		maxAge: 24 * 60 * 60 * 1000,
-	});
+	res.clearCookie('jwt', cookieOptions);
 	next();
 };
 

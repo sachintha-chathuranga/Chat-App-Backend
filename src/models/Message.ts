@@ -1,7 +1,10 @@
-import {DataTypes} from 'sequelize';
+import {DataTypes, Model, Optional} from 'sequelize';
 import db from '../config/db';
+import {MessageAttributes} from '../types/message';
 
-const Message = db.define(
+interface MessageCreationAttributes extends Optional<MessageAttributes, 'is_read'> {}
+
+const Message = db.define<Model<MessageAttributes, MessageCreationAttributes>>(
 	'message',
 	{
 		sender_id: {
