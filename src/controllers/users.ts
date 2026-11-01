@@ -198,3 +198,17 @@ export const deleteUser = async (req: Request, res: Response) => {
 		res.status(402).json('There is no any Account for this Email.');
 	}
 };
+export const checkPhone = async (req: Request, res: Response) => {
+	const phone = req.params.phone;
+	console.log(phone)
+	const user = await models.User.findOne({
+		attributes: {
+			exclude: ['password', 'email', 'refresh_token'],
+		},
+		where: {phone: phone},
+	});
+	const response = {
+		isPhoneExist: user ? true : false
+	}
+	res.status(200).json(response);
+};
