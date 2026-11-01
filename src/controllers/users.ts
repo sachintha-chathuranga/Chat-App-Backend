@@ -3,67 +3,54 @@ import {QueryTypes} from 'sequelize';
 import snakeKeys from 'snakecase-keys';
 import db from '../config/db';
 import models from '../models';
-import handleError from '../utils/errorHandler';
 const bcrypt = require('bcrypt');
 
 // --create User, Only for web app
 export const createUser = async (req: Request, res: Response) => {
-	try {
-		const salt = await bcrypt.genSalt(10);
-		const hashPass = await bcrypt.hash(req.body.password, salt);
-		const newUser = await models.User.create({
-			fname: req.body.fname,
-			lname: req.body.lname,
-			email: req.body.email,
-			password: hashPass,
-		});
-		!newUser ? res.status(400).json('user not created') : res.status(200).json(null);
-	} catch (error) {
-		res.status(403).json(handleError(error));
-	}
+	const salt = await bcrypt.genSalt(10);
+	const hashPass = await bcrypt.hash(req.body.password, salt);
+	const newUser = await models.User.create({
+		fname: req.body.fname,
+		lname: req.body.lname,
+		email: req.body.email,
+		password: hashPass,
+	});
+	!newUser ? res.status(400).json('user not created') : res.status(200).json(null);
 };
 
 // --update user,
 export const updateUser = async (req: Request, res: Response) => {
-	try {
-		if (req.body.password) {
-			const salt = await bcrypt.genSalt(10);
-			req.body.password = await bcrypt.hash(req.body.password, salt);
-		}
-		const user = await models.User.findOne({
-			attributes: {
-				exclude: ['refresh_token', 'password'],
-			},
-			where: {user_id: req.user?.user_id},
-		});
-		if (user) {
-			const state = await user.update({...snakeKeys(req.body)});
-			const barierToken = req.headers['authorization'];
-			!state
-				? res.status(400).json('user not update')
-				: res.status(200).json({
-						...user.dataValues,
-						access_token: barierToken?.split(' ')[1],
-				  });
-		}
-	} catch (error) {
-		res.status(500).json(handleError(error));
+	if (req.body.password) {
+		const salt = await bcrypt.genSalt(10);
+		req.body.password = await bcrypt.hash(req.body.password, salt);
+	}
+	const user = await models.User.findOne({
+		attributes: {
+			exclude: ['refresh_token', 'password'],
+		},
+		where: {user_id: req.user?.user_id},
+	});
+	if (user) {
+		const state = await user.update({...snakeKeys(req.body)});
+		const barierToken = req.headers['authorization'];
+		!state
+			? res.status(400).json('user not update')
+			: res.status(200).json({
+					...user.dataValues,
+					access_token: barierToken?.split(' ')[1],
+			  });
 	}
 };
 
 // get a user by id or params
 export const getUser = async (req: Request, res: Response) => {
-	try {
-		const user = await models.User.findOne({
-			attributes: {
-				exclude: ['password', 'email', 'refresh_token'],
-			},
-			where: {user_id: req.params.id},
-		});
-		!user ? res.status(404).json('User Not Found') : res.status(200).json(user);
-	} catch (error) {
-		res.status(500).json(handleError(error));
-	}
+	const user = await models.User.findOne({
+		attributes: {
+			exclude: ['password', 'email', 'refresh_token'],
+		},
+		where: {user_id: req.params.id},
+	});
+	!user ? res.status(404).json('User Not Found') : res.status(200).json(user);
 };
 
 //  get all
@@ -71,9 +58,8 @@ export const getFriends = async (req: Request, res: Response) => {
 	const limit = 15;
 	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 
-	try {
-		const friends = await db.query(
-			`
+	const friends = await db.query(
+		`
 			SELECT 
 				u.user_id,
 				u.fname,
@@ -83,20 +69,17 @@ export const getFriends = async (req: Request, res: Response) => {
 				u.status
 			FROM users u
 			WHERE u.user_id != :userId LIMIT :limit OFFSET :offset;`,
-			{
-				replacements: {
-					userId: req.user?.user_id,
-					limit,
-					offset,
-				},
-				type: QueryTypes.SELECT,
-			}
-		);
+		{
+			replacements: {
+				userId: req.user?.user_id,
+				limit,
+				offset,
+			},
+			type: QueryTypes.SELECT,
+		}
+	);
 
-		res.status(200).json(friends);
-	} catch (error) {
-		res.status(500).json(error);
-	}
+	res.status(200).json(friends);
 };
 
 // get all recent chating friends
@@ -104,9 +87,8 @@ export const getRecentFriends = async (req: Request, res: Response) => {
 	const limit = 15;
 	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 
-	try {
-		const friends = await db.query(
-			`
+	const friends = await db.query(
+		`
 			SELECT 
 				u.user_id,
 				u.fname,
@@ -140,20 +122,17 @@ export const getRecentFriends = async (req: Request, res: Response) => {
 							ELSE m.sender_id
     					END
 			WHERE u.user_id != :userId ORDER BY m.createdAt DESC LIMIT :limit OFFSET :offset;`,
-			{
-				replacements: {
-					userId: req.user?.user_id,
-					limit,
-					offset,
-				},
-				type: QueryTypes.SELECT,
-			}
-		);
+		{
+			replacements: {
+				userId: req.user?.user_id,
+				limit,
+				offset,
+			},
+			type: QueryTypes.SELECT,
+		}
+	);
 
-		res.status(200).json(friends);
-	} catch (error) {
-		res.status(500).json(error);
-	}
+	res.status(200).json(friends);
 };
 
 export const searhFriends = async (req: Request, res: Response) => {
@@ -161,9 +140,9 @@ export const searhFriends = async (req: Request, res: Response) => {
 	const search = req.body.name;
 	const limit = 15;
 	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
-	try {
-		const friends = await db.query(
-			`
+
+	const friends = await db.query(
+		`
 			SELECT u.user_id,u.fname,u.lname,u.profil_pic,u.status,m.message AS lastMessage,m.createdAt AS lastMessageTime 
 			FROM users u 
 			LEFT JOIN (
@@ -189,41 +168,33 @@ export const searhFriends = async (req: Request, res: Response) => {
     			(m.receiver_id = :userId AND u.user_id = m.sender_id)
   			)
 			WHERE u.user_id != :userId AND (u.fname LIKE :search OR u.lname LIKE :search) LIMIT :limit OFFSET :offset;`,
-			{
-				replacements: {
-					userId: requestedUserId,
-					search: `%${search}%`,
-					limit,
-					offset,
-				},
-				type: QueryTypes.SELECT,
-			}
-		);
-		res.status(200).json(friends);
-	} catch (error) {
-		console.log(error);
-		res.status(500).json(error);
-	}
+		{
+			replacements: {
+				userId: requestedUserId,
+				search: `%${search}%`,
+				limit,
+				offset,
+			},
+			type: QueryTypes.SELECT,
+		}
+	);
+	res.status(200).json(friends);
 };
 
 // --delete user, Only for web app
 export const deleteUser = async (req: Request, res: Response) => {
-	try {
-		const user = await models.User.findOne({
-			where: {user_id: req.body.user_id},
-		});
-		if (user) {
-			const validPassword = await bcrypt.compare(req.body.password, user.get('password'));
-			if (validPassword) {
-				await user.destroy();
-				res.status(200).json('success');
-			} else {
-				res.status(401).json('Incorrect password');
-			}
+	const user = await models.User.findOne({
+		where: {user_id: req.body.user_id},
+	});
+	if (user) {
+		const validPassword = await bcrypt.compare(req.body.password, user.get('password'));
+		if (validPassword) {
+			await user.destroy();
+			res.status(200).json('success');
 		} else {
-			res.status(402).json('There is no any Account for this Email.');
+			res.status(401).json('Incorrect password');
 		}
-	} catch (error) {
-		res.status(500).json(handleError(error));
+	} else {
+		res.status(402).json('There is no any Account for this Email.');
 	}
 };

@@ -1,17 +1,17 @@
-import { Request, Response } from "express";
+import {Request, Response} from 'express';
 
 import aws from 'aws-sdk';
-import env from "../config/env";
+import env from '../config/env';
 
 aws.config.region = env.AWS_REGION;
 const S3_BUCKET = env.S3_BUCKET;
 
-export const genarateURL = (req:Request, res:Response) => {
+export const genarateURL = (req: Request, res: Response) => {
 	const s3 = new aws.S3();
 	const fileName = req.query['file_name'];
 	const fileType = req.query['file_type'];
 	const date = Date.now();
-	
+
 	const s3Params = {
 		Bucket: S3_BUCKET,
 		Key: date.toString() + fileName,
@@ -42,11 +42,6 @@ export const deletObj = async (req: Request, res: Response) => {
 		Bucket: S3_BUCKET,
 		Key: fileName,
 	};
-
-	try {
-		await s3.deleteObject(s3Params).promise();
-		res.status(200).json('File delete  successfuly');
-	} catch (error) {
-		res.status(500).json("File doesn't delete");
-	}
+	await s3.deleteObject(s3Params).promise();
+	res.status(200).json('File delete  successfuly');
 };
