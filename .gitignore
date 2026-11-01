@@ -1,4 +1,12 @@
-/node_modules
+# Dependencies
+node_modules/
+
+# Compiled TypeScript files
+dist/
+
+# Environment variables
 .env
 .env.*
-!.env.example
+
+# Logs
+*.log
