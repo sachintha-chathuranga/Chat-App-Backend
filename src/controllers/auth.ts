@@ -45,29 +45,34 @@ export const verifyOTP = async (req: Request, res: Response) => {
 	const userOTP = req.body.otp;
 	const phone = String(req.body.phone);
 	if (userOTP === '125456' && phone) {
-		let user = await models.User.findOne({
-			attributes: {
-				exclude: ['refresh_token', 'password'],
-			},
-			where: {phone: req.body.phone},
-		});
-		if (!user) {
-			const newUser = await models.User.create({
-				phone,
-			});
-			return res.status(200).json({user: newUser});
-		}
-		const obj = JSON.parse(JSON.stringify(user));
-		const accessToken = createToken(obj.user_id, 'access');
-		const refreshToken = createToken(obj.user_id, 'refresh');
-		await user.update({
-			status: true,
-			refresh_token: refreshToken,
-		});
-		res.status(200).json({user, accessToken, refreshToken});
+		res.status(200).json(phone);
 	} else {
 		res.status(402).json('Invalide OTP');
 	}
+};
+export const mobileSignIn = async (req: Request, res: Response) => {
+	console.log("mobile SingIn")
+	const phone = String(req.body.phone);
+	let user = await models.User.findOne({
+		attributes: {
+			exclude: ['refresh_token', 'password'],
+		},
+		where: {phone: req.body.phone},
+	});
+	if (!user) {
+		const newUser = await models.User.create({
+			phone,
+		});
+		return res.status(200).json({user: newUser});
+	}
+	const obj = JSON.parse(JSON.stringify(user));
+	const accessToken = createToken(obj.user_id, 'access');
+	const refreshToken = createToken(obj.user_id, 'refresh');
+	await user.update({
+		status: true,
+		refresh_token: refreshToken,
+	});
+	res.status(200).json({user, accessToken, refreshToken});
 };
 // Only for Mobile app
 export const mobileSignUp = async (req: Request, res: Response) => {
