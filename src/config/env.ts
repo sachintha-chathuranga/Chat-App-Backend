@@ -22,6 +22,7 @@ const env = {
 	DB_PASSWORD: requiredEnv('DB_PASSWORD'),
 	DB_HOST: requiredEnv('DB_HOST'),
 	DB_PORT: Number(requiredEnv('DB_PORT')),
+	AWS_REGION: requiredEnv('AWS_REGION'),
 	AWS_ACCESS_KEY_ID: requiredEnv('AWS_ACCESS_KEY_ID'),
 	AWS_SECRET_ACCESS_KEY: requiredEnv('AWS_SECRET_ACCESS_KEY'),
 	S3_BUCKET: requiredEnv('S3_BUCKET'),
