@@ -1,6 +1,6 @@
 import express from "express";
 import { updateValidation } from "../middleware/validation";
-import { checkPhone, deleteUser, getFriends, getRecentFriends, getUser, searhFriends, updateUser } from "../controllers/users";
+import { checkEmail, checkPhone, deleteUser, getFriends, getRecentFriends, getUser, searhFriends, updateUser } from "../controllers/users";
 import { tryCatch } from "../middleware/tryCatch";
 
 const router = express.Router();
@@ -12,5 +12,6 @@ router.route('/search').post(tryCatch(searhFriends));
 router.route('/').put(updateValidation, tryCatch(updateUser)).delete(tryCatch(deleteUser));
 router.route('/:id').get(tryCatch(getUser));
 router.route('/phone/:phone').get(tryCatch(checkPhone));
+router.route('/email/:email').get(tryCatch(checkEmail));
 
 export default router;

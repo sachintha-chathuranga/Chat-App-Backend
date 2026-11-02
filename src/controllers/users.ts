@@ -212,3 +212,16 @@ export const checkPhone = async (req: Request, res: Response) => {
 	}
 	res.status(200).json(response);
 };
+export const checkEmail = async (req: Request, res: Response) => {
+	const email = req.params.email;
+	const user = await models.User.findOne({
+		attributes: {
+			exclude: ['password', 'email', 'refresh_token'],
+		},
+		where: {email: email},
+	});
+	const response = {
+		isEmailExist: user ? true : false
+	}
+	res.status(200).json(response);
+};
