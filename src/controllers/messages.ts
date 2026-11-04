@@ -132,3 +132,38 @@ export const getLastMsg = async (req: Request, res: Response) => {
 	}
 	res.status(201).json({message: 'No any messages yet!'});
 };
+export const deleteSelectedUserMsgs = async (req: Request, res: Response) => {
+	const userId = Number(req.user?.user_id);
+	const {friendIds} = req.body;
+
+	if (!Array.isArray(friendIds) || friendIds.length === 0) {
+		return res.status(400).json({
+			message: 'Invalid user IDs',
+		});
+	}
+
+	await models.Message.destroy({
+		where: {
+			[Op.or]: [
+				{
+					[Op.and]: [
+						{
+							sender_id: userId,
+							receiver_id: friendIds,
+						},
+					],
+				},
+				{
+					[Op.and]: [
+						{
+							sender_id: friendIds,
+							receiver_id: userId,
+						},
+					],
+				},
+			],
+		},
+	});
+
+	return res.status(200).json('Messages deleted successfully');
+};

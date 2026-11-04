@@ -20,6 +20,7 @@ export const createUser = async (req: Request, res: Response) => {
 
 // --update user,
 export const updateUser = async (req: Request, res: Response) => {
+
 	if (req.body.password) {
 		const salt = await bcrypt.genSalt(10);
 		req.body.password = await bcrypt.hash(req.body.password, salt);
