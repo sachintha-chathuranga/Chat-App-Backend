@@ -77,6 +77,7 @@ export const mobileSignIn = async (req: Request, res: Response) => {
 // Only for Mobile app
 export const mobileSignUp = async (req: Request, res: Response) => {
 	const [fname, lname] = req.body.userName.split(' ');
+	const profil_pic = req.body.userImage;
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['refresh_token', 'password'],
@@ -84,7 +85,7 @@ export const mobileSignUp = async (req: Request, res: Response) => {
 		where: {user_id: req.body.userId},
 	});
 	if (user) {
-		await user.update({fname, lname});
+		await user.update({fname, lname, profil_pic});
 		const obj = JSON.parse(JSON.stringify(user));
 		const accessToken = createToken(obj.user_id, 'access');
 		const refreshToken = createToken(obj.user_id, 'refresh');
