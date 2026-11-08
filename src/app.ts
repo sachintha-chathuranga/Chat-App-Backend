@@ -21,7 +21,12 @@ import usersRout from './router/users';
 
 const restApp = express();
 
-const whitelist: string[] = ['https://mmsc-chatapp.netlify.app', 'http://192.168.42.217:3000', 'http://localhost:3000' ,'http://localhost:8081'];
+const whitelist: string[] = [
+	'https://mmsc-chatapp.netlify.app',
+	'http://192.168.42.217:3000',
+	'http://localhost:3000',
+	'http://localhost:8081',
+];
 
 const httpCorsOptions: CorsOptions = {
 	origin: (origin, callback) => {

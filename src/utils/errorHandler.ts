@@ -1,24 +1,28 @@
+import {Request, Response} from 'express';
 import env from '../config/env';
+import HTTP_STATUS from '../constant/httpStatus';
+import AppError from './appError';
 
-const handleError = (error: any): string => {
-	let message = error instanceof Error ? error.message : String(error);
-
+const handleError = (error: any, req: Request, res: Response) => {
+	console.error(error.message);
+	if (env.NODE_ENV !== 'development') {
+		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json('Internal server error!');
+	}
+	if (error instanceof AppError) {
+		return res.status(error.statusCode).json(error.message);
+	}
+	let message = '';
 	switch (error.name) {
+		case 'SequelizeUniqueConstraintError':
+			let field = error.errors[0].path;
+			if (field === 'email') {
+				message = 'Email alredy exist! try another!';
+			} else if (field === 'phone') {
+				message = 'Phone number alredy exist! try another!';
+			}
+			break;
 		case 'SequelizeValidationError':
-			message = error.errors[0].message;
-			// error.errors.map((e) => {
-			// 	switch (e.message) {
-			// 		case 'Validation isAlpha on fname failed':
-			// 			errors.push('Please enter only alphabetic characters in first name field!');
-			// 			break;
-			// 		case 'Validation isAlpha on lname failed':
-			// 			errors.push('Please enter only alphabetic characters in last name field!');
-			// 			break;
-			// 		case 'Validation isEmail on email failed':
-			// 			errors.push('Invalid type of Email Address!');
-			// 			break;
-			// 	}
-			// });
+			message = error.message;
 			break;
 		case 'SequelizeUniqueConstraintError':
 			message = 'Database Unique Constraint Error';
@@ -26,14 +30,11 @@ const handleError = (error: any): string => {
 		case 'SequelizeForeignKeyConstraintError':
 			message = 'Database ForeignKey Constraint Error';
 			break;
+		default:
+			message = 'Unexpected server error!';
+			break;
 	}
-
-	console.error(error);
-	if (env.NODE_ENV === 'production') {
-		return 'Server error. Please try again later.';
-	}
-
-	return message;
+	return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json(message);
 };
 
 export default handleError;

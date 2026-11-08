@@ -2,17 +2,28 @@ import {Request, Response} from 'express';
 import {Op, QueryTypes} from 'sequelize';
 import snakeKeys from 'snakecase-keys';
 import db from '../config/db';
+import HTTP_STATUS from '../constant/httpStatus';
 import models from '../models';
+import AppError from '../utils/appError';
+import {isValidMessage} from '../utils/validator';
 
 export const createMsg = async (req: Request, res: Response) => {
+	const {sender_id, receiver_id, message} = req.body;
+	if (!sender_id || !receiver_id || !message)
+		throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Message body missing some attributes!');
+	if (!isValidMessage(message))
+		throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Message must contain between 1 and 1000 characters.');
+	if (req.user?.user_id !== sender_id) throw new AppError(HTTP_STATUS.UNAUTHORIZED, 'Permission deneid.');
 	const newMsg = await models.Message.create({...snakeKeys(req.body)});
-	!newMsg ? res.status(400).json('msg not store!') : res.status(200).json(newMsg);
+	!newMsg
+		? res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json('Message not store!')
+		: res.status(HTTP_STATUS.CREATED).json(newMsg);
 };
 
-export const updateMsg = async (req: Request, res: Response) => {
+export const updateMsgs = async (req: Request, res: Response) => {
 	const senderId = Number(req.query.friend_id);
 	const receiverId = Number(req.user?.user_id);
-
+	if (!senderId || !receiverId) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Request missing some attributes!');
 	const msgs = await models.Message.update(
 		{is_read: true},
 		{
@@ -27,12 +38,14 @@ export const updateMsg = async (req: Request, res: Response) => {
 			},
 		}
 	);
-	!msgs ? res.status(400).json('messages no updated') : res.status(200).json(msgs);
+	if (!msgs) throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Message not updated!');
+	res.status(HTTP_STATUS.OK).json(msgs);
 };
 
 export const deleteMsgs = async (req: Request, res: Response) => {
 	const userId = Number(req.user?.user_id);
 	const friendId = Number(req.query.friend_id);
+	if (!friendId) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Friend ID missing.');
 
 	const count = await models.Message.destroy({
 		where: {
@@ -56,7 +69,7 @@ export const deleteMsgs = async (req: Request, res: Response) => {
 			],
 		},
 	});
-	res.status(200).json(count);
+	res.status(HTTP_STATUS.OK).json(count);
 };
 export const getMsgs = async (req: Request, res: Response) => {
 	const limit = 30;
@@ -78,7 +91,7 @@ export const getMsgs = async (req: Request, res: Response) => {
 			type: QueryTypes.SELECT,
 		}
 	);
-	!msgs ? res.status(400).json('messages not available') : res.status(200).json(msgs);
+	!msgs ? res.status(HTTP_STATUS.NOT_FOUND).json('messages not available') : res.status(HTTP_STATUS.OK).json(msgs);
 };
 export const getAllUnreadMsgs = async (req: Request, res: Response) => {
 	const msgs = await models.Message.findAll({
@@ -95,51 +108,49 @@ export const getAllUnreadMsgs = async (req: Request, res: Response) => {
 		},
 		order: [['id', 'ASC']],
 	});
-	res.status(200).json(msgs);
+	res.status(HTTP_STATUS.OK).json(msgs);
 };
-export const getLastMsg = async (req: Request, res: Response) => {
-	const userId = Number(req.user?.user_id);
-	const friendId = Number(req.query.friend_id);
-	const msgs = await models.Message.findOne({
-		where: {
-			[Op.or]: [
-				{
-					[Op.and]: [
-						{
-							sender_id: userId,
-							receiver_id: friendId,
-						},
-					],
-				},
-				{
-					[Op.and]: [
-						{
-							sender_id: friendId,
-							receiver_id: userId,
-						},
-					],
-				},
-			],
-		},
-		order: [['id', 'DESC']],
-	});
-	if (msgs) {
-		const message = msgs.getDataValue('message');
-		if (message.length > 30) {
-			msgs.setDataValue('message', message.substring(0, 30).concat('....'));
-		}
-		res.status(200).json(msgs);
-	}
-	res.status(201).json({message: 'No any messages yet!'});
-};
+// export const getLastMsg = async (req: Request, res: Response) => {
+// 	const userId = Number(req.user?.user_id);
+// 	const friendId = Number(req.query.friend_id);
+// 	const msgs = await models.Message.findOne({
+// 		where: {
+// 			[Op.or]: [
+// 				{
+// 					[Op.and]: [
+// 						{
+// 							sender_id: userId,
+// 							receiver_id: friendId,
+// 						},
+// 					],
+// 				},
+// 				{
+// 					[Op.and]: [
+// 						{
+// 							sender_id: friendId,
+// 							receiver_id: userId,
+// 						},
+// 					],
+// 				},
+// 			],
+// 		},
+// 		order: [['id', 'DESC']],
+// 	});
+// 	if (msgs) {
+// 		const message = msgs.getDataValue('message');
+// 		if (message.length > 30) {
+// 			msgs.setDataValue('message', message.substring(0, 30).concat('....'));
+// 		}
+// 		res.status(HTTP_STATUS.OK).json(msgs);
+// 	}
+// 	res.status(201).json({message: 'No any messages yet!'});
+// };
 export const deleteSelectedUserMsgs = async (req: Request, res: Response) => {
 	const userId = Number(req.user?.user_id);
 	const {friendIds} = req.body;
 
 	if (!Array.isArray(friendIds) || friendIds.length === 0) {
-		return res.status(400).json({
-			message: 'Invalid user IDs',
-		});
+		throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Empty friend list');
 	}
 
 	await models.Message.destroy({
@@ -165,5 +176,5 @@ export const deleteSelectedUserMsgs = async (req: Request, res: Response) => {
 		},
 	});
 
-	return res.status(200).json('Messages deleted successfully');
+	return res.status(HTTP_STATUS.OK).json('Messages deleted successfully');
 };

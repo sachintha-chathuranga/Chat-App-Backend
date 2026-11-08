@@ -1,10 +1,12 @@
-import {Request, Response} from 'express';
+import {NextFunction, Request, Response} from 'express';
 import handleError from '../utils/errorHandler';
 
-export const tryCatch = (controller: (arg1: Request, arg2: Response) => any) => async (req: Request, res: Response) => {
-	try {
-		await controller(req, res);
-	} catch (error) {
-		res.status(500).json(handleError(error));
-	}
-};
+export const tryCatch =
+	(controller: (req: Request, res: Response, next: NextFunction) => any) =>
+	async (req: Request, res: Response, next: NextFunction) => {
+		try {
+			await controller(req, res, next);
+		} catch (error) {
+			handleError(error, req, res);
+		}
+	};

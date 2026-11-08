@@ -2,28 +2,18 @@ import {Request, Response} from 'express';
 import {QueryTypes} from 'sequelize';
 import snakeKeys from 'snakecase-keys';
 import db from '../config/db';
+import HTTP_STATUS from '../constant/httpStatus';
 import models from '../models';
+import AppError from '../utils/appError';
 const bcrypt = require('bcrypt');
-
-// --create User, Only for web app
-export const createUser = async (req: Request, res: Response) => {
-	const salt = await bcrypt.genSalt(10);
-	const hashPass = await bcrypt.hash(req.body.password, salt);
-	const newUser = await models.User.create({
-		fname: req.body.fname,
-		lname: req.body.lname,
-		email: req.body.email,
-		password: hashPass,
-	});
-	!newUser ? res.status(400).json('user not created') : res.status(200).json(null);
-};
 
 // --update user,
 export const updateUser = async (req: Request, res: Response) => {
-
-	if (req.body.password) {
+	const {fname, lname, email, phone, about, profil_pic, password} = req.body;
+	console.log('About: ' + about);
+	if (password) {
 		const salt = await bcrypt.genSalt(10);
-		req.body.password = await bcrypt.hash(req.body.password, salt);
+		req.body.password = await bcrypt.hash(password, salt);
 	}
 	const user = await models.User.findOne({
 		attributes: {
@@ -45,13 +35,16 @@ export const updateUser = async (req: Request, res: Response) => {
 
 // get a user by id or params
 export const getUser = async (req: Request, res: Response) => {
+	const {id} = req.params;
+	if (!id) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'User ID missing');
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['password', 'email', 'refresh_token'],
 		},
 		where: {user_id: req.params.id},
 	});
-	!user ? res.status(404).json('User Not Found') : res.status(200).json(user);
+	if (!user) throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found');
+	res.status(HTTP_STATUS.OK).json(user);
 };
 
 //  get all
@@ -80,7 +73,7 @@ export const getFriends = async (req: Request, res: Response) => {
 		}
 	);
 
-	res.status(200).json(friends);
+	res.status(HTTP_STATUS.OK).json(friends);
 };
 
 // get all recent chating friends
@@ -133,7 +126,7 @@ export const getRecentFriends = async (req: Request, res: Response) => {
 		}
 	);
 
-	res.status(200).json(friends);
+	res.status(HTTP_STATUS.OK).json(friends);
 };
 
 export const searhFriends = async (req: Request, res: Response) => {
@@ -179,7 +172,7 @@ export const searhFriends = async (req: Request, res: Response) => {
 			type: QueryTypes.SELECT,
 		}
 	);
-	res.status(200).json(friends);
+	res.status(HTTP_STATUS.OK).json(friends);
 };
 
 // --delete user, Only for web app
@@ -191,17 +184,17 @@ export const deleteUser = async (req: Request, res: Response) => {
 		const validPassword = await bcrypt.compare(req.body.password, user.get('password'));
 		if (validPassword) {
 			await user.destroy();
-			res.status(200).json('success');
+			res.status(HTTP_STATUS.OK).json('success');
 		} else {
-			res.status(401).json('Incorrect password');
+			res.status(HTTP_STATUS.UNAUTHORIZED).json('Incorrect password');
 		}
 	} else {
-		res.status(402).json('There is no any Account for this Email.');
+		res.status(HTTP_STATUS.NOT_FOUND).json('There is no any Account for this Email.');
 	}
 };
 export const checkPhone = async (req: Request, res: Response) => {
-	const phone = req.params.phone;
-	console.log(phone)
+	const {phone} = req.params;
+	if (!phone) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['password', 'email', 'refresh_token'],
@@ -209,12 +202,13 @@ export const checkPhone = async (req: Request, res: Response) => {
 		where: {phone: phone},
 	});
 	const response = {
-		isPhoneExist: user ? true : false
-	}
-	res.status(200).json(response);
+		isPhoneExist: user ? true : false,
+	};
+	res.status(HTTP_STATUS.OK).json(response);
 };
 export const checkEmail = async (req: Request, res: Response) => {
-	const email = req.params.email;
+	const {email} = req.params;
+	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['password', 'email', 'refresh_token'],
@@ -222,7 +216,7 @@ export const checkEmail = async (req: Request, res: Response) => {
 		where: {email: email},
 	});
 	const response = {
-		isEmailExist: user ? true : false
-	}
-	res.status(200).json(response);
+		isEmailExist: user ? true : false,
+	};
+	res.status(HTTP_STATUS.OK).json(response);
 };
