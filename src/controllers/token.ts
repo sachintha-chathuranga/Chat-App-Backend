@@ -11,8 +11,6 @@ import {createToken} from '../utils/jwtCreator';
 // Only for web app
 export const updateAccessToken = async (req: Request, res: Response) => {
 	const cookies = req.cookies;
-	console.log('Update Token Called');
-
 	if (!cookies.jwt) {
 		console.log('jwt not in cookies');
 		return res.status(401).json('JWT not in cookies');
@@ -25,7 +23,6 @@ export const updateAccessToken = async (req: Request, res: Response) => {
 		where: {refresh_token: refreshToken},
 	});
 	if (!user) return res.status(402).json('user not found');
-	console.log('user found for cookie');
 	jwt.verify(
 		refreshToken,
 		env.REFRESH_TOKEN_SECRET,

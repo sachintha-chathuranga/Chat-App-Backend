@@ -28,6 +28,12 @@ const env = {
 	S3_BUCKET: requiredEnv('S3_BUCKET'),
 	ACCESS_TOKEN_SECRET: requiredEnv('ACCESS_TOKEN_SECRET'),
 	REFRESH_TOKEN_SECRET: requiredEnv('REFRESH_TOKEN_SECRET'),
+	WHITE_LIST: [
+		requiredEnv('FRONTEND_WEB_URL'),
+		'http://192.168.42.217:3000',
+		'http://localhost:3000',
+		'http://localhost:8081',
+	],
 	NODE_ENV: requiredEnv('NODE_ENV'),
 };
 
