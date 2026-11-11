@@ -1,4 +1,6 @@
+import cookieParser from 'cookie-parser';
 import type {CorsOptions} from 'cors';
+import cors from 'cors';
 import express from 'express';
 import {createServer} from 'http';
 import {connectDB} from './config/db';
@@ -9,8 +11,6 @@ import awsRout from './router/aws';
 import messagesRout from './router/messages';
 import usersRout from './router/users';
 import initializeSocket from './socket';
-const cors = require('cors');
-const cookieParser = require('cookie-parser');
 
 const restApp = express();
 

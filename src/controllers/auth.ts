@@ -1,3 +1,4 @@
+import bcrypt from 'bcrypt';
 import {Request, Response} from 'express';
 import {cookieOptions} from '../config/cookie';
 import HTTP_STATUS from '../constant/httpStatus';
@@ -5,7 +6,6 @@ import models from '../models';
 import AppError from '../utils/appError';
 import {createToken} from '../utils/jwtCreator';
 import {isValidEmail, isValidPhone} from '../utils/validator';
-const bcrypt = require('bcrypt');
 
 // Only for web app
 export const signUp = async (req: Request, res: Response) => {
@@ -23,6 +23,7 @@ export const signUp = async (req: Request, res: Response) => {
 };
 // Only for web
 export const signIN = async (req: Request, res: Response) => {
+	console.log("singIn Called!")
 	const {email, password} = req.body;
 	const user = await models.User.findOne({
 		attributes: {
@@ -35,12 +36,11 @@ export const signIN = async (req: Request, res: Response) => {
 	const userPassword = user.get('password');
 	if (!userPassword) return res.status(HTTP_STATUS.UNAUTHORIZED).json('Incorrect Password or Email.');
 
-	const validPassword = await bcrypt.compare(password, userPassword);
+	const validPassword = bcrypt.compare(password, String(userPassword));
 	if (!validPassword) return res.status(HTTP_STATUS.UNAUTHORIZED).json('Incorrect Password or Email.');
 
 	const obj = JSON.parse(JSON.stringify(user));
 	delete obj.password;
-	console.log(obj);
 	const accessToken = createToken(obj.user_id, 'access');
 	const refreshToken = createToken(obj.user_id, 'refresh');
 	await user.update({

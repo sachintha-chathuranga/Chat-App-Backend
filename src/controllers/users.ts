@@ -78,6 +78,8 @@ export const getFriends = async (req: Request, res: Response) => {
 
 // get all recent chating friends
 export const getRecentFriends = async (req: Request, res: Response) => {
+	const cookies = req.cookies;
+	console.log(cookies);
 	const limit = 15;
 	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 

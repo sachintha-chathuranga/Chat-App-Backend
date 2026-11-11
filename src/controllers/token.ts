@@ -11,6 +11,7 @@ import {createToken} from '../utils/jwtCreator';
 // Only for web app
 export const updateAccessToken = async (req: Request, res: Response) => {
 	const cookies = req.cookies;
+	console.log(cookies)
 	if (!cookies.jwt) {
 		console.log('jwt not in cookies');
 		return res.status(401).json('JWT not in cookies');
