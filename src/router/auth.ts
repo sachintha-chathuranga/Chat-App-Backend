@@ -4,7 +4,7 @@ import {
 	mobileSignUp,
 	sendEmailOTP,
 	sendPhoneOTP,
-	signIN,
+	signIn,
 	signOut,
 	signUp,
 	verifyOTP,
@@ -19,7 +19,7 @@ const router = express.Router();
 
 // Web route
 router.route('/sign-up').post(validation, tryCatch(signUp));
-router.route('/sign-in').post(tryCatch(signIN));
+router.route('/sign-in').post(tryCatch(signIn));
 router.route('/update-token').put(tryCatch(updateAccessToken));
 router.route('/sign-out').post(verifyJWT, clearCookie, tryCatch(signOut));
 

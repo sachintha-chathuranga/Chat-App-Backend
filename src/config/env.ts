@@ -36,7 +36,7 @@ const env = {
 		'http://localhost:8081',
 	],
 	NODE_ENV: requiredEnv('NODE_ENV'),
-	COOKIE_SAME_SITE: requiredEnv('COOKIE_SAME_SITE'),
+	COOKIE_SAME_SITE: requiredEnv('COOKIE_SAME_SITE') as 'lax' | 'strict' | 'none',
 };
 
 export default env;

@@ -23,12 +23,10 @@ export const updateUser = async (req: Request, res: Response) => {
 	});
 	if (user) {
 		const state = await user.update({...snakeKeys(req.body)});
-		const barierToken = req.headers['authorization'];
 		!state
 			? res.status(400).json('user not update')
 			: res.status(200).json({
-					...user.dataValues,
-					access_token: barierToken?.split(' ')[1],
+					user: {...user.dataValues},
 			  });
 	}
 };

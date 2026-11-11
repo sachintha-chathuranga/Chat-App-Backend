@@ -11,10 +11,10 @@ import {createToken} from '../utils/jwtCreator';
 // Only for web app
 export const updateAccessToken = async (req: Request, res: Response) => {
 	const cookies = req.cookies;
-	console.log(cookies)
+	console.log(cookies);
 	if (!cookies.jwt) {
 		console.log('jwt not in cookies');
-		return res.status(401).json('JWT not in cookies');
+		return res.status(401).json('JWT not in cookies. on samesite: '+ cookieOptions.sameSite);
 	}
 	const refreshToken = cookies.jwt;
 	const user = await models.User.findOne({
@@ -34,10 +34,10 @@ export const updateAccessToken = async (req: Request, res: Response) => {
 				console.log('refresh token is expired');
 				user.update({status: false, refresh_token: null});
 				res.clearCookie('jwt', cookieOptions);
-				return res.status(403).json('refresh token is expired');
+				return res.status(401).json('refresh token is expired');
 			}
 			const accessToken = createToken(user.dataValues.user_id, 'access');
-			res.status(200).json({...user.dataValues, access_token: accessToken});
+			res.status(200).json({token: accessToken});
 		}
 	);
 };

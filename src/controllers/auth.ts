@@ -17,13 +17,10 @@ export const signUp = async (req: Request, res: Response) => {
 		email: req.body.email,
 		password: hashPass,
 	});
-	!newUser
-		? res.status(HTTP_STATUS.NOT_IMPLEMENTED).json('user not created')
-		: res.status(HTTP_STATUS.CREATED).json(null);
+	res.status(HTTP_STATUS.CREATED).json(null);
 };
 // Only for web
-export const signIN = async (req: Request, res: Response) => {
-	console.log("singIn Called!")
+export const signIn = async (req: Request, res: Response) => {
 	const {email, password} = req.body;
 	const user = await models.User.findOne({
 		attributes: {
@@ -49,9 +46,8 @@ export const signIN = async (req: Request, res: Response) => {
 	});
 	res.cookie('jwt', refreshToken, cookieOptions);
 	res.status(HTTP_STATUS.OK).json({
-		...obj,
-		status: true,
-		access_token: accessToken,
+		user: {...obj, status: true},
+		token: accessToken,
 	});
 };
 
