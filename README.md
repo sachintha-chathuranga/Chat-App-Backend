@@ -12,10 +12,9 @@ This is a backend code for chat app. which handle the request comming from front
     PORT=5000  
     DB_NAME="Replace this with your mysql Database name"
     DB_USER="Replace this with your database user name"
-    DB_PASS="Replace this whth your database password"
+    DB_PASSWORD="Replace this whth your database password"
     DB_HOST=localhost
     DB_PORT=3306("you can replace this with your database port")
-    DB_DIALECT=mysql
     AWS_REGION="Replace this with your own aws region"
     AWS_ACCESS_KEY_ID="Replace this with your own aws access key id"
     AWS_SECRET_ACCESS_KEY="Replace this with your own aws secret access key"
@@ -23,6 +22,7 @@ This is a backend code for chat app. which handle the request comming from front
     ACCESS_TOKEN_SECRET="For this you can give any secret key you want"
     REFRESH_TOKEN_SECRET="For this also you can give any secret you want"
     NODE_ENV=development
+    FRONTEND_WEB_URL="url of frontend web site"
     
 3.run the command `npm install`. this will install all the dependency.
 

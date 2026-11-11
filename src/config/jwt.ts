@@ -1,4 +1,4 @@
-import { SignOptions } from "jsonwebtoken";
+import {SignOptions} from 'jsonwebtoken';
 export const accessTokenOptions: SignOptions = {
 	algorithm: 'HS256',
 	expiresIn: '1m',

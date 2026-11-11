@@ -5,7 +5,16 @@ import {UserAttributes} from '../types/user';
 interface UserCreationAttributes
 	extends Optional<
 		UserAttributes,
-		'user_id' | 'about' | 'phone' | 'password' | 'profil_pic' | 'status' | 'refresh_token' | 'fname' | 'lname' | 'email'
+		| 'user_id'
+		| 'about'
+		| 'phone'
+		| 'password'
+		| 'profil_pic'
+		| 'status'
+		| 'refresh_token'
+		| 'fname'
+		| 'lname'
+		| 'email'
 	> {}
 
 const User = db.define<Model<UserAttributes, UserCreationAttributes>>(
@@ -22,17 +31,12 @@ const User = db.define<Model<UserAttributes, UserCreationAttributes>>(
 		},
 		fname: {
 			type: DataTypes.STRING,
-
 			validate: {
 				isAlpha: true,
 			},
 		},
 		lname: {
 			type: DataTypes.STRING,
-
-			validate: {
-				isAlpha: true,
-			},
 		},
 		email: {
 			type: DataTypes.STRING,

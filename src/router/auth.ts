@@ -1,25 +1,35 @@
 import express from 'express';
-import {mobileSignUp, sendOTP, signIN, signOut, verifyOTP} from '../controllers/auth';
+import {
+	mobileSignIn,
+	mobileSignUp,
+	sendEmailOTP,
+	sendPhoneOTP,
+	signIN,
+	signOut,
+	signUp,
+	verifyOTP,
+} from '../controllers/auth';
 import {updateAccessToken, updateMobileAccessToken} from '../controllers/token';
-import {createUser} from '../controllers/users';
 import clearCookie from '../middleware/clearCookie';
-import {mobileNameValidation, validation} from '../middleware/validation';
+import {tryCatch} from '../middleware/tryCatch';
+import {mobileSignUpValidation, validation} from '../middleware/validation';
 import verifyJWT from '../middleware/verifyJwT';
-import { tryCatch } from '../middleware/tryCatch';
 
 const router = express.Router();
 
 // Web route
-router.route('/sign-up').post(validation, tryCatch(createUser));
+router.route('/sign-up').post(validation, tryCatch(signUp));
 router.route('/sign-in').post(tryCatch(signIN));
 router.route('/update-token').put(tryCatch(updateAccessToken));
 router.route('/sign-out').post(verifyJWT, clearCookie, tryCatch(signOut));
 
 // Mobile routes
-router.route('/send-otp').post(tryCatch(sendOTP));
+router.route('/send-phone-otp').post(tryCatch(sendPhoneOTP));
+router.route('/send-mail-otp').post(tryCatch(sendEmailOTP));
 router.route('/verify-otp').post(tryCatch(verifyOTP));
 router.route('/update-mobile-token').put(tryCatch(updateMobileAccessToken));
-router.route('/mobile-sign-up').post(mobileNameValidation, tryCatch(mobileSignUp));
-router.route('/mobile-sign-out').put(verifyJWT, tryCatch(signOut));
+router.route('/mobile-sign-in').post(tryCatch(mobileSignIn));
+router.route('/mobile-sign-up').post(tryCatch(mobileSignUpValidation), tryCatch(mobileSignUp));
+router.route('/mobile-sign-out').put(tryCatch(signOut));
 
 export default router;
