@@ -9,7 +9,7 @@ export const cookieOptions: CookieOptions = {
 	// 'none'	Allows cookies in cross-site requests. Requires secure: true in modern browsers. Frontend: https://myapp.com Backend:  https://myapi.net
 	sameSite: 'strict',
 	// Sends the cookie only over HTTPS connections.
-	secure: false,
+	secure: true,
 	// Convenient option for setting the expiry time relative to the current time in **milliseconds**.
 	maxAge: 24 * 60 * 60 * 1000,
 };
