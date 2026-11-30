@@ -31,8 +31,7 @@ const env = {
 	WHITE_LIST: [
 		requiredEnv('FRONTEND_WEB_URL'),
 	],
-	NODE_ENV: requiredEnv('NODE_ENV'),
-	COOKIE_SAME_SITE: requiredEnv('COOKIE_SAME_SITE') as 'lax' | 'strict' | 'none',
+	NODE_ENV: requiredEnv('NODE_ENV')
 };
 
 export default env;

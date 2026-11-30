@@ -7,7 +7,7 @@ export const cookieOptions: CookieOptions = {
 	// 'strict'	Only sends cookies in same-site contexts. Frontend: https://myapp.com Backend:  https://api.myapp.com
 	// 'lax'	Allows cookies with same-site requests and certain top-level cross-site navigations.
 	// 'none'	Allows cookies in cross-site requests. Requires secure: true in modern browsers. Frontend: https://myapp.com Backend:  https://myapi.net
-	sameSite: env.COOKIE_SAME_SITE,
+	sameSite: 'strict',
 	// Sends the cookie only over HTTPS connections.
 	secure: false,
 	// Convenient option for setting the expiry time relative to the current time in **milliseconds**.
