@@ -17,7 +17,8 @@ const restApp = express();
 const httpCorsOptions: CorsOptions = {
 	origin: (origin, callback) => {
 		// if their any origin that request comming from web, otherwise mobile
-		if (env.WHITE_LIST.includes(origin || '') || !origin) {
+		console.log(origin)
+		if (!origin || env.WHITE_LIST.includes(origin)) {
 			callback(null, true);
 		} else {
 			callback(new Error('Not allowed by CORS'));

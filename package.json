@@ -18,7 +18,7 @@
 	"author": "Sachintha",
 	"license": "ISC",
 	"engines": {
-		"node": "18.19.1"
+		"node": "26.13.1"
 	},
 	"dependencies": {
 		"aws-sdk": "^2.1689.0",

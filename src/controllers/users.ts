@@ -201,11 +201,10 @@ export const checkPhone = async (req: Request, res: Response) => {
 		},
 		where: {phone: phone},
 	});
-	const response = {
-		isPhoneExist: user ? true : false,
-	};
-	res.status(HTTP_STATUS.OK).json(response);
+	if (user) throw new AppError(HTTP_STATUS.CONFLICT, 'Phone number alredy exist!');
+	res.status(HTTP_STATUS.NO_CONTENT).send();
 };
+
 export const checkEmail = async (req: Request, res: Response) => {
 	const {email} = req.params;
 	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
@@ -215,8 +214,6 @@ export const checkEmail = async (req: Request, res: Response) => {
 		},
 		where: {email: email},
 	});
-	const response = {
-		isEmailExist: user ? true : false,
-	};
-	res.status(HTTP_STATUS.OK).json(response);
+	if (user) throw new AppError(HTTP_STATUS.CONFLICT, 'Email alredy exist!');
+	res.status(HTTP_STATUS.NO_CONTENT).send();
 };
