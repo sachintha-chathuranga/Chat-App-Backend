@@ -5,7 +5,6 @@ import {isAlphaNumeric, isValidEmail, isValidPhone} from '../utils/validator';
 
 export const validation = (req: Request, res: Response, next: NextFunction) => {
 	const {fname, lname, email, password} = req.body;
-	console.log(req.body);
 	let errors;
 	if (fname === '' || lname === '' || email === '' || password === '') {
 		errors = 'All input feild are required!';

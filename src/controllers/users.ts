@@ -10,7 +10,6 @@ const bcrypt = require('bcrypt');
 // --update user,
 export const updateUser = async (req: Request, res: Response) => {
 	const {fname, lname, email, phone, about, profil_pic, password} = req.body;
-	console.log('About: ' + about);
 	if (password) {
 		const salt = await bcrypt.genSalt(10);
 		req.body.password = await bcrypt.hash(password, salt);
@@ -77,7 +76,6 @@ export const getFriends = async (req: Request, res: Response) => {
 // get all recent chating friends
 export const getRecentFriends = async (req: Request, res: Response) => {
 	const cookies = req.cookies;
-	console.log(cookies);
 	const limit = 15;
 	const offset = req.query.index ? limit * (parseInt(String(req.query.index)) - 1) : 0;
 

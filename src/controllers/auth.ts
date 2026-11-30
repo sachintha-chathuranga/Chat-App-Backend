@@ -126,7 +126,6 @@ export const mobileSignUp = async (req: Request, res: Response) => {
 
 export const signOut = async (req: Request, res: Response) => {
 	const {userId} = req.body;
-	console.log('SignOut call from: ' + userId);
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['refresh_token', 'password'],

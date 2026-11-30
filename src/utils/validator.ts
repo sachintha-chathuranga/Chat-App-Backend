@@ -12,7 +12,6 @@ export const isValidEmail = (email: string): boolean => {
 };
 export const isValidPhone = (phone: string): boolean => {
 	const phoneRegex = /^(?:\+94|0)?7[0-9]{8}$/;
-	console.log(phone.trim().replace(/\s/g, ''));
 	return phoneRegex.test(phone.trim().replace(/\s/g, ''));
 };
 
