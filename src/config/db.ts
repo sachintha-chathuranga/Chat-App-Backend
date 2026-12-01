@@ -21,7 +21,7 @@ export const connectDB = async () => {
 		await db.authenticate();
 		console.log('Database connected');
 		
-		await db.sync({alter: true});
+		await db.sync({alter: false});
 		console.log('Database synchronized');
 	} catch (error) {
 		console.error('Unable to connect Database!', error);

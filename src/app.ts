@@ -11,6 +11,7 @@ import awsRout from './router/aws';
 import messagesRout from './router/messages';
 import usersRout from './router/users';
 import initializeSocket from './socket';
+import helmet from 'helmet';
 
 const restApp = express();
 
@@ -29,14 +30,20 @@ const httpCorsOptions: CorsOptions = {
 	credentials: true,
 };
 
-// built-in middleware for json
-restApp.use(express.json());
-
 // cross origin resource sharing
 restApp.use(cors(httpCorsOptions));
 
+// for secure header
+restApp.use(helmet());
+
 // middleware for cookies
 restApp.use(cookieParser());
+
+// built-in middleware for json
+restApp.use(express.json());
+
+restApp.use(express.json({limit: '100kb'}));
+
 restApp.use('/api/auth', authRout);
 
 restApp.use(verifyJWT);
