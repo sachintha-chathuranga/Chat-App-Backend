@@ -10,7 +10,7 @@ const socketAuth = (socket: Socket, next: (err?: Error) => void) => {
 		if (!token) {
 			return next(new Error('Authentication required'));
 		}
-
+		console.log("Verifying socket connection")
 		const decoded = jwt.verify(token, env.ACCESS_TOKEN_SECRET, {
 			audience: String(accessTokenOptions.audience),
 			issuer: accessTokenOptions.issuer,

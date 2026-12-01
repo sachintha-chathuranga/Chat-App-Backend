@@ -3,7 +3,7 @@ import type {Server, Socket} from 'socket.io';
 const registerCallHandlers = (io: Server, socket: Socket) => {
 	socket.on('calluser', ({userToCall, signalData, from}) => {
 		console.log(from.user_id + ' send call request to ' + userToCall);
-		io.to(`user:${userToCall}`).emit('calluser', {signal: signalData, from});
+		io.to(`user:${userToCall}`).emit('incomingcall', {signal: signalData, from});
 	});
 	socket.on('answercall', ({from, to, signal}) => {
 		console.log(from + ' Answer Call for ' + to);
