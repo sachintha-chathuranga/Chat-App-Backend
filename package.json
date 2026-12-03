@@ -12,6 +12,7 @@
 		"watch": "tsc --watch",
 		"build": "tsc",
 		"start": "node dist/app.js",
+		"cleanup:otp": "node dist/jobs/cleanupOTP.js",
 		"typecheck": "npx tsc --noEmit"
 	},
 	"keywords": [],
@@ -21,6 +22,7 @@
 		"node": "20.19.4"
 	},
 	"dependencies": {
+		"@getbrevo/brevo": "^6.2.0",
 		"aws-sdk": "^2.1689.0",
 		"bcrypt": "^5.1.1",
 		"cookie-parser": "^1.4.6",

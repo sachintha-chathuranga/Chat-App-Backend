@@ -28,10 +28,12 @@ const env = {
 	S3_BUCKET: requiredEnv('S3_BUCKET'),
 	ACCESS_TOKEN_SECRET: requiredEnv('ACCESS_TOKEN_SECRET'),
 	REFRESH_TOKEN_SECRET: requiredEnv('REFRESH_TOKEN_SECRET'),
-	WHITE_LIST: [
-		requiredEnv('FRONTEND_WEB_URL'),
-	],
-	NODE_ENV: requiredEnv('NODE_ENV')
+	WHITE_LIST: [requiredEnv('FRONTEND_WEB_URL')],
+	NODE_ENV: requiredEnv('NODE_ENV'),
+	FRONTEND_WEB_URL: requiredEnv('FRONTEND_WEB_URL'),
+	BREVO_API_KEY: requiredEnv('BREVO_API_KEY'),
+	BREVO_SMS_SENDER: requiredEnv('BREVO_SMS_SENDER'),
+	BREVO_MAIL_SENDER: requiredEnv('BREVO_MAIL_SENDER'),
 };
 
 export default env;

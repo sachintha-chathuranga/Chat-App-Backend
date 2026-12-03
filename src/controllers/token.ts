@@ -13,7 +13,7 @@ export const updateAccessToken = async (req: Request, res: Response) => {
 	const cookies = req.cookies;
 	if (!cookies.jwt) {
 		console.log('jwt not in cookies');
-		return res.status(401).json('JWT not in cookies. on samesite: '+ cookieOptions.sameSite);
+		return res.status(401).json('JWT not in cookies. on samesite: ' + cookieOptions.sameSite);
 	}
 	const refreshToken = cookies.jwt;
 	const user = await models.User.findOne({
@@ -27,11 +27,11 @@ export const updateAccessToken = async (req: Request, res: Response) => {
 		refreshToken,
 		env.REFRESH_TOKEN_SECRET,
 		{audience: String(refreshTokenOptions.audience), issuer: refreshTokenOptions.issuer},
-		(err: any, decoded: any) => {
+		async (err: any, decoded: any) => {
 			const decodedUser = decoded as JwtPayload;
 			if (err || user.dataValues.user_id !== decodedUser.user_id) {
 				console.log('refresh token is expired');
-				user.update({status: false, refresh_token: null});
+				await user.update({status: false, refresh_token: null});
 				res.clearCookie('jwt', cookieOptions);
 				return res.status(401).json('refresh token is expired');
 			}
@@ -55,10 +55,10 @@ export const updateMobileAccessToken = async (req: Request, res: Response) => {
 		refreshToken,
 		env.REFRESH_TOKEN_SECRET,
 		{audience: String(refreshTokenOptions.audience), issuer: refreshTokenOptions.issuer},
-		(err: any, decoded: any) => {
+		async (err: any, decoded: any) => {
 			if (err || user.dataValues.user_id !== decoded.user_id) {
 				console.log('token verification failed!');
-				user.update({status: false, refresh_token: null});
+				await user.update({status: false, refresh_token: null});
 				throw new AppError(HTTP_STATUS.UNAUTHORIZED, 'Invalde refresh token!');
 			}
 			const accessToken = createToken(user.dataValues.user_id, 'access');

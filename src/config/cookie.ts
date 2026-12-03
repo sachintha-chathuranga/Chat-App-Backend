@@ -10,7 +10,7 @@ export const cookieOptions: CookieOptions = {
 	sameSite: 'none',
 	// Sends the cookie only over HTTPS connections.
 	secure: true,
-	path: '/',
+	path: '/api/auth/update-token',
 	// Convenient option for setting the expiry time relative to the current time in **milliseconds**.
 	maxAge: 24 * 60 * 60 * 1000,
 };

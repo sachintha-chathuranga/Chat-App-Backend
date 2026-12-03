@@ -1,17 +1,23 @@
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 import {Request, Response} from 'express';
+import {brevo} from '../config/brevo';
 import {cookieOptions} from '../config/cookie';
+import db from '../config/db';
+import env from '../config/env';
 import HTTP_STATUS from '../constant/httpStatus';
+import OTP from '../constant/otp';
 import models from '../models';
+import {EmailVerificationTemplate} from '../template/email-verification';
 import AppError from '../utils/appError';
 import {createToken} from '../utils/jwtCreator';
-import {isValidEmail, isValidPhone} from '../utils/validator';
+import {isValidEmail, isValidOtp, isValidOtpPurpose, isValidPhone} from '../utils/validator';
 
 // Only for web app
 export const signUp = async (req: Request, res: Response) => {
-	const salt = await bcrypt.genSalt(10);
-	const hashPass = await bcrypt.hash(req.body.password, salt);
-	const newUser = await models.User.create({
+	const salt = bcrypt.genSaltSync(10);
+	const hashPass = bcrypt.hashSync(req.body.password, salt);
+	await models.User.create({
 		fname: req.body.fname,
 		lname: req.body.lname,
 		email: req.body.email,
@@ -33,7 +39,7 @@ export const signIn = async (req: Request, res: Response) => {
 	const userPassword = user.get('password');
 	if (!userPassword) return res.status(HTTP_STATUS.UNAUTHORIZED).json('Incorrect Password or Email.');
 
-	const validPassword = bcrypt.compare(password, String(userPassword));
+	const validPassword = bcrypt.compareSync(password, String(userPassword));
 	if (!validPassword) return res.status(HTTP_STATUS.UNAUTHORIZED).json('Incorrect Password or Email.');
 
 	const obj = JSON.parse(JSON.stringify(user));
@@ -55,16 +61,63 @@ export const signIn = async (req: Request, res: Response) => {
 export const sendPhoneOTP = async (req: Request, res: Response) => {
 	const {phone} = req.body;
 	if (!phone) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
-	if (!isValidPhone(phone)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalide Phone number');
+	if (!isValidPhone(phone)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid Phone number');
+	const otp = crypto.randomInt(100000, 1000000).toString();
+	const response = await brevo.transactionalSms.sendAsyncTransactionalSms({
+		recipient: phone.replace(/\s/g, ''),
+		sender: env.BREVO_SMS_SENDER,
+		type: 'transactional',
+		content: `Your BlissChat verification code is ${otp}. It expires in 5 minutes.`,
+	});
 	res.status(HTTP_STATUS.OK).json(`OTP send to ${phone}`);
 };
-// Only for mobile app
+
 export const sendEmailOTP = async (req: Request, res: Response) => {
-	const {email} = req.body;
-	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Email Address missing.');
-	if (!isValidEmail(email)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalide Email Address.');
-	res.status(HTTP_STATUS.OK).json(`OTP send to ${email}`);
+	const {email, purpose} = req.body;
+	if (!email || !purpose) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Email Address or Purpse missing.');
+	if (!isValidEmail(email)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid Email Address.');
+	if (!isValidOtpPurpose(purpose)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid OTP purpose.');
+
+	let otpRecord = await models.OtpVerification.findOne({
+		where: {
+			destination: email,
+			purpose: purpose,
+		},
+	});
+
+	if (!otpRecord) {
+		const otp = crypto.randomInt(100000, 1000000).toString();
+		const expiresAt = new Date(Date.now() + OTP.EXPIRE_MINUTES * 60 * 1000);
+		otpRecord = await models.OtpVerification.create({
+			destination: email,
+			purpose,
+			otpHash: otp,
+			attempts: 0,
+			sendCount: 0,
+			expiresAt,
+		});
+	}
+
+	const sendingCount = otpRecord.dataValues.sendCount + 1;
+	if (sendingCount > OTP.MAX_SEND_COUNT)
+		throw new AppError(HTTP_STATUS.TOO_MANY_REQUESTS, "You'v exceeded the limit of sending otp attempts!");
+
+	await otpRecord.update({sendCount: sendingCount});
+
+	await brevo.transactionalEmails.sendTransacEmail({
+		subject: 'Verify your email address | BlissChat',
+		htmlContent: EmailVerificationTemplate,
+		params: {
+			otp: otpRecord.dataValues.otpHash,
+			expiryMinutes: OTP.EXPIRE_MINUTES,
+		},
+		sender: {name: 'BlissChat Email Verification', email: env.BREVO_MAIL_SENDER},
+		to: [{email: email}],
+	});
+
+	res.status(HTTP_STATUS.OK).json(`OTP send to ${email}.`);
 };
+
 // Only for mobile app
 export const verifyOTP = async (req: Request, res: Response) => {
 	const userOTP = req.body.otp;
@@ -72,9 +125,81 @@ export const verifyOTP = async (req: Request, res: Response) => {
 	if (userOTP === '125456' && phone) {
 		res.status(200).json(phone);
 	} else {
-		res.status(402).json('Invalide OTP');
+		res.status(402).json('Invalid OTP');
 	}
 };
+
+export const verifyEmailOTP = async (req: Request, res: Response) => {
+	const {otp, email, purpose} = req.body;
+	if (!isValidOtp(otp)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid OTP');
+	if (!isValidEmail(email)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid Email Address.');
+	if (!isValidOtpPurpose(purpose)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid OTP purpose.');
+
+	const result = await db.transaction(async (transaction) => {
+		const otpRecord = await models.OtpVerification.findOne({
+			where: {
+				destination: email,
+				purpose,
+			},
+			transaction,
+			lock: transaction.LOCK.UPDATE,
+		});
+
+		if (!otpRecord) {
+			return {
+				success: false,
+				message: 'Invalid or expired OTP',
+			};
+		}
+
+		// Check expiration
+		if (Date.now() >= new Date(otpRecord.dataValues.expiresAt).getTime()) {
+			await otpRecord.destroy({transaction});
+
+			return {
+				success: false,
+				message: 'OTP has expired',
+			};
+		}
+
+		// Check attempts
+		if (otpRecord.dataValues.attempts >= OTP.MAX_ATTEMPTS) {
+			await otpRecord.destroy({transaction});
+
+			return {
+				success: false,
+				message: 'Maximum attempts exceeded',
+			};
+		}
+
+		// Compare OTP hashes
+
+		if (otp !== otpRecord.dataValues.otpHash) {
+			const attempts = otpRecord.dataValues.attempts + 1;
+			if (attempts > OTP.MAX_ATTEMPTS) {
+				await otpRecord.destroy({transaction});
+			} else {
+				await otpRecord.update({attempts}, {transaction});
+			}
+
+			return {
+				success: false,
+				message: 'Invalid OTP',
+			};
+		}
+
+		// Delete OTP after successful verification
+		await otpRecord.destroy({transaction});
+
+		return {
+			success: true,
+			message: 'OTP verified successfully',
+		};
+	});
+	if (result.success) return res.status(HTTP_STATUS.OK).json('Email verified successfully!');
+	res.status(HTTP_STATUS.CONFLICT).json(result.message);
+};
+
 export const mobileSignIn = async (req: Request, res: Response) => {
 	const {phone} = req.body;
 	if (!phone) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing!');

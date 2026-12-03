@@ -23,7 +23,9 @@ This is a backend code for chat app. which handle the request comming from front
     REFRESH_TOKEN_SECRET="For this also you can give any secret you want"
     NODE_ENV=development
     FRONTEND_WEB_URL="url of frontend web site"
-    COOKIE_SAME_SITE= 'strict' || 'none' || 'lax'
+    BREVO_API_KEY='brevo api key'
+    BREVO_SMS_SENDER='brevo sms sender ID'
+    BREVO_MAIL_SENDER=noreply@gmail.com
     
 3.run the command `npm install`. this will install all the dependency.
 

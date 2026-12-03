@@ -1,4 +1,5 @@
 import Message from './Message';
+import OtpVerification from './Otp';
 import User from './User';
 
 // A user can send many messages
@@ -29,4 +30,4 @@ Message.belongsTo(User, {
 	as: 'receiver',
 });
 
-export default {User, Message};
+export default {User, Message, OtpVerification};

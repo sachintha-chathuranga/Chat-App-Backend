@@ -2,6 +2,7 @@ import {Request, Response} from 'express';
 import env from '../config/env';
 import HTTP_STATUS from '../constant/httpStatus';
 import AppError from './appError';
+import { Brevo, BrevoError } from '@getbrevo/brevo';
 
 const handleError = (error: any, req: Request, res: Response) => {
 	console.error(error.message);
@@ -10,6 +11,15 @@ const handleError = (error: any, req: Request, res: Response) => {
 	}
 	if (error instanceof AppError) {
 		return res.status(error.statusCode).json(error.message);
+	}
+	if (error instanceof Brevo.UnauthorizedError) {
+		console.error('Invalid API key');
+	} else if (error instanceof Brevo.TooManyRequestsError) {
+		const retryAfter = error?.rawResponse?.headers.get('retry-after');
+		console.error(`Rate limited. Retry after ${retryAfter} seconds`);
+		return res.status(HTTP_STATUS.BAD_REQUEST).json(error.message);
+	} else if (error instanceof BrevoError) {
+		return res.status(HTTP_STATUS.BAD_REQUEST).json(error.message);
 	}
 	let message = '';
 	switch (error.name) {

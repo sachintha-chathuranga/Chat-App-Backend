@@ -1,0 +1,12 @@
+const OTP = {
+	EXPIRE_MINUTES: 5,
+	MAX_ATTEMPTS: 5,
+	MAX_SEND_COUNT: 3,
+	PURPOSE: {
+		REGISTER: 'REGISTER',
+		LOGIN: 'LOGIN',
+		RESET_PASSWORD: 'RESET_PASSWORD',
+	},
+} as const;
+
+export default OTP;
