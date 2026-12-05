@@ -11,6 +11,7 @@ import models from '../models';
 import AppError from '../utils/appError';
 import {createToken} from '../utils/jwtCreator';
 import {isValidEmail, isValidOtp, isValidOtpPurpose, isValidPhone} from '../utils/validator';
+import { EmailVerificationTemplate } from '../template/email-verification';
 
 // Only for web app
 export const signUp = async (req: Request, res: Response) => {
@@ -103,16 +104,16 @@ export const sendEmailOTP = async (req: Request, res: Response) => {
 
 	await otpRecord.update({sendCount: sendingCount});
 
-	// await brevo.transactionalEmails.sendTransacEmail({
-	// 	subject: 'Verify your email address | BlissChat',
-	// 	htmlContent: EmailVerificationTemplate,
-	// 	params: {
-	// 		otp: otpRecord.dataValues.otpHash,
-	// 		expiryMinutes: OTP.EXPIRE_MINUTES,
-	// 	},
-	// 	sender: {name: 'BlissChat Email Verification', email: env.BREVO_MAIL_SENDER},
-	// 	to: [{email: email}],
-	// });
+	await brevo.transactionalEmails.sendTransacEmail({
+		subject: 'Verify your email address | BlissChat',
+		htmlContent: EmailVerificationTemplate,
+		params: {
+			otp: otpRecord.dataValues.otpHash,
+			expiryMinutes: OTP.EXPIRE_MINUTES,
+		},
+		sender: {name: 'BlissChat Email Verification', email: env.BREVO_MAIL_SENDER},
+		to: [{email: email}],
+	});
 
 	res.status(HTTP_STATUS.OK).json(`OTP send to ${email}.`);
 };
