@@ -1,14 +1,11 @@
+import {Brevo, BrevoError} from '@getbrevo/brevo';
 import {Request, Response} from 'express';
 import env from '../config/env';
 import HTTP_STATUS from '../constant/httpStatus';
 import AppError from './appError';
-import { Brevo, BrevoError } from '@getbrevo/brevo';
 
 const handleError = (error: any, req: Request, res: Response) => {
 	console.error(error.message);
-	if (env.NODE_ENV !== 'development') {
-		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json('Internal server error!');
-	}
 	if (error instanceof AppError) {
 		return res.status(error.statusCode).json(error.message);
 	}
@@ -19,7 +16,10 @@ const handleError = (error: any, req: Request, res: Response) => {
 		console.error(`Rate limited. Retry after ${retryAfter} seconds`);
 		return res.status(HTTP_STATUS.BAD_REQUEST).json(error.message);
 	} else if (error instanceof BrevoError) {
-		return res.status(HTTP_STATUS.BAD_REQUEST).json(error.message);
+		return res.status(HTTP_STATUS.BAD_REQUEST).json('Unable to resend the verification code.');
+	}
+	if (env.NODE_ENV !== 'development') {
+		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json('Internal server error!');
 	}
 	let message = '';
 	switch (error.name) {

@@ -8,7 +8,6 @@ import env from '../config/env';
 import HTTP_STATUS from '../constant/httpStatus';
 import OTP from '../constant/otp';
 import models from '../models';
-import {EmailVerificationTemplate} from '../template/email-verification';
 import AppError from '../utils/appError';
 import {createToken} from '../utils/jwtCreator';
 import {isValidEmail, isValidOtp, isValidOtpPurpose, isValidPhone} from '../utils/validator';
@@ -23,7 +22,7 @@ export const signUp = async (req: Request, res: Response) => {
 		email: req.body.email,
 		password: hashPass,
 	});
-	res.status(HTTP_STATUS.CREATED).json(null);
+	res.status(HTTP_STATUS.CREATED).json('User created successfully!');
 };
 // Only for web
 export const signIn = async (req: Request, res: Response) => {
@@ -104,16 +103,16 @@ export const sendEmailOTP = async (req: Request, res: Response) => {
 
 	await otpRecord.update({sendCount: sendingCount});
 
-	await brevo.transactionalEmails.sendTransacEmail({
-		subject: 'Verify your email address | BlissChat',
-		htmlContent: EmailVerificationTemplate,
-		params: {
-			otp: otpRecord.dataValues.otpHash,
-			expiryMinutes: OTP.EXPIRE_MINUTES,
-		},
-		sender: {name: 'BlissChat Email Verification', email: env.BREVO_MAIL_SENDER},
-		to: [{email: email}],
-	});
+	// await brevo.transactionalEmails.sendTransacEmail({
+	// 	subject: 'Verify your email address | BlissChat',
+	// 	htmlContent: EmailVerificationTemplate,
+	// 	params: {
+	// 		otp: otpRecord.dataValues.otpHash,
+	// 		expiryMinutes: OTP.EXPIRE_MINUTES,
+	// 	},
+	// 	sender: {name: 'BlissChat Email Verification', email: env.BREVO_MAIL_SENDER},
+	// 	to: [{email: email}],
+	// });
 
 	res.status(HTTP_STATUS.OK).json(`OTP send to ${email}.`);
 };
@@ -158,7 +157,7 @@ export const verifyEmailOTP = async (req: Request, res: Response) => {
 
 			return {
 				success: false,
-				message: 'OTP has expired',
+				message: 'OTP has expired, Click Resend button to get new OTP.',
 			};
 		}
 
@@ -184,7 +183,7 @@ export const verifyEmailOTP = async (req: Request, res: Response) => {
 
 			return {
 				success: false,
-				message: 'Invalid OTP',
+				message: 'Invalid verification code. Please try again.',
 			};
 		}
 
@@ -193,10 +192,10 @@ export const verifyEmailOTP = async (req: Request, res: Response) => {
 
 		return {
 			success: true,
-			message: 'OTP verified successfully',
+			message: 'Email verified successfully!',
 		};
 	});
-	if (result.success) return res.status(HTTP_STATUS.OK).json('Email verified successfully!');
+	if (result.success) return res.status(HTTP_STATUS.OK).json(result.message);
 	res.status(HTTP_STATUS.CONFLICT).json(result.message);
 };
 

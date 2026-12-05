@@ -205,7 +205,7 @@ export const checkPhone = async (req: Request, res: Response) => {
 
 export const checkEmail = async (req: Request, res: Response) => {
 	const {email} = req.params;
-	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
+	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Email missing!');
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['password', 'email', 'refresh_token'],

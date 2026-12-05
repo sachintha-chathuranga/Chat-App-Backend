@@ -11,6 +11,7 @@ import {
 	verifyOTP,
 } from '../controllers/auth';
 import {updateAccessToken, updateMobileAccessToken} from '../controllers/token';
+import {checkEmail, checkPhone} from '../controllers/users';
 import clearCookie from '../middleware/clearCookie';
 import {tryCatch} from '../middleware/tryCatch';
 import {mobileSignUpValidation, validation} from '../middleware/validation';
@@ -34,4 +35,6 @@ router.route('/mobile-sign-up').post(tryCatch(mobileSignUpValidation), tryCatch(
 router.route('/mobile-sign-out').put(tryCatch(signOut));
 // Common
 router.route('/verify-email-otp').post(tryCatch(verifyEmailOTP));
+router.route('/phone/:phone').get(tryCatch(checkPhone));
+router.route('/email/:email').get(tryCatch(checkEmail));
 export default router;
