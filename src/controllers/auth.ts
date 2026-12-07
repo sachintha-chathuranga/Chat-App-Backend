@@ -209,12 +209,18 @@ export const mobileSignIn = async (req: Request, res: Response) => {
 		},
 		where: {phone: phone},
 	});
+	// if user new to app redirect to signup
 	if (!user) {
 		const newUser = await models.User.create({
 			phone,
 		});
 		return res.status(HTTP_STATUS.CREATED).json({user: newUser});
 	}
+	// if user verified but not create user name redirect to sigup
+	if (!user.dataValues.fname) {
+		return res.status(HTTP_STATUS.ACCEPTED).json({user});
+	}
+	// if user verified and alredy add his name redirect to home
 	const obj = JSON.parse(JSON.stringify(user));
 	const accessToken = createToken(obj.user_id, 'access');
 	const refreshToken = createToken(obj.user_id, 'refresh');
@@ -236,7 +242,8 @@ export const mobileSignUp = async (req: Request, res: Response) => {
 		where: {user_id: userId},
 	});
 	if (user) {
-		await user.update({fname, lname, profil_pic: userImage});
+		const lastName = lname || '';
+		await user.update({fname, lname: lastName, profil_pic: userImage});
 		const obj = JSON.parse(JSON.stringify(user));
 		const accessToken = createToken(obj.user_id, 'access');
 		const refreshToken = createToken(obj.user_id, 'refresh');
