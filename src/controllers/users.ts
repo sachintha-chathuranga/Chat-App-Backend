@@ -190,28 +190,3 @@ export const deleteUser = async (req: Request, res: Response) => {
 		res.status(HTTP_STATUS.NOT_FOUND).json('There is no any Account for this Email.');
 	}
 };
-export const checkPhone = async (req: Request, res: Response) => {
-	const {phone} = req.params;
-	if (!phone) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
-	const user = await models.User.findOne({
-		attributes: {
-			exclude: ['password', 'email', 'refresh_token'],
-		},
-		where: {phone: phone},
-	});
-	if (user) throw new AppError(HTTP_STATUS.CONFLICT, 'Phone number alredy exist!');
-	res.status(HTTP_STATUS.NO_CONTENT).send();
-};
-
-export const checkEmail = async (req: Request, res: Response) => {
-	const {email} = req.params;
-	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Email missing!');
-	const user = await models.User.findOne({
-		attributes: {
-			exclude: ['password', 'email', 'refresh_token'],
-		},
-		where: {email: email},
-	});
-	if (user) throw new AppError(HTTP_STATUS.CONFLICT, 'Email alredy exist!');
-	res.status(HTTP_STATUS.NO_CONTENT).send();
-};

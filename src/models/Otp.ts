@@ -1,6 +1,6 @@
 import {DataTypes, Model, Optional} from 'sequelize';
 import db from '../config/db';
-import {OtpAttributes} from '../types/otp';
+import {OTP_PURPOSE, OtpAttributes} from '../types/otp';
 interface OtpCreationAttributes extends Optional<OtpAttributes, 'id'> {}
 const OtpVerification = db.define<Model<OtpAttributes, OtpCreationAttributes>>(
 	'OtpVerification',
@@ -17,7 +17,7 @@ const OtpVerification = db.define<Model<OtpAttributes, OtpCreationAttributes>>(
 		},
 
 		purpose: {
-			type: DataTypes.ENUM('REGISTER', 'LOGIN', 'RESET_PASSWORD'),
+			type: DataTypes.ENUM<OTP_PURPOSE>('REGISTER', 'LOGIN', 'RESET_PASSWORD', 'UPDATE_EMAIL'),
 			allowNull: false,
 		},
 

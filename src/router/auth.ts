@@ -1,5 +1,7 @@
 import express from 'express';
 import {
+	checkEmail,
+	checkPhone,
 	mobileSignIn,
 	mobileSignUp,
 	sendEmailOTP,
@@ -11,7 +13,6 @@ import {
 	verifyOTP,
 } from '../controllers/auth';
 import {updateAccessToken, updateMobileAccessToken} from '../controllers/token';
-import {checkEmail, checkPhone} from '../controllers/users';
 import clearCookie from '../middleware/clearCookie';
 import {tryCatch} from '../middleware/tryCatch';
 import {mobileSignUpValidation, validation} from '../middleware/validation';
@@ -27,13 +28,13 @@ router.route('/sign-out').post(verifyJWT, clearCookie, tryCatch(signOut));
 
 // Mobile routes
 router.route('/send-phone-otp').post(tryCatch(sendPhoneOTP));
-router.route('/send-email-otp').post(tryCatch(sendEmailOTP));
 router.route('/verify-otp').post(tryCatch(verifyOTP));
 router.route('/update-mobile-token').put(tryCatch(updateMobileAccessToken));
 router.route('/mobile-sign-in').post(tryCatch(mobileSignIn));
 router.route('/mobile-sign-up').post(tryCatch(mobileSignUpValidation), tryCatch(mobileSignUp));
 router.route('/mobile-sign-out').put(tryCatch(signOut));
 // Common
+router.route('/send-email-otp').post(tryCatch(sendEmailOTP));
 router.route('/verify-email-otp').post(tryCatch(verifyEmailOTP));
 router.route('/phone/:phone').get(tryCatch(checkPhone));
 router.route('/email/:email').get(tryCatch(checkEmail));

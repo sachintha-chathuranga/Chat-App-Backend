@@ -8,10 +8,10 @@ import env from '../config/env';
 import HTTP_STATUS from '../constant/httpStatus';
 import OTP from '../constant/otp';
 import models from '../models';
+import {EmailVerificationTemplate} from '../template/email-verification';
 import AppError from '../utils/appError';
 import {createToken} from '../utils/jwtCreator';
 import {isValidEmail, isValidOtp, isValidOtpPurpose, isValidPhone} from '../utils/validator';
-import { EmailVerificationTemplate } from '../template/email-verification';
 
 // Only for web app
 export const signUp = async (req: Request, res: Response) => {
@@ -262,4 +262,29 @@ export const signOut = async (req: Request, res: Response) => {
 		return res.status(HTTP_STATUS.NO_CONTENT).send();
 	}
 	throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found!');
+};
+export const checkPhone = async (req: Request, res: Response) => {
+	const {phone} = req.params;
+	if (!phone) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
+	const user = await models.User.findOne({
+		attributes: {
+			exclude: ['password', 'email', 'refresh_token'],
+		},
+		where: {phone: phone},
+	});
+	if (user) throw new AppError(HTTP_STATUS.CONFLICT, 'Phone number alredy exist!');
+	res.status(HTTP_STATUS.NO_CONTENT).send();
+};
+
+export const checkEmail = async (req: Request, res: Response) => {
+	const {email} = req.params;
+	if (!email) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Email missing!');
+	const user = await models.User.findOne({
+		attributes: {
+			exclude: ['password', 'email', 'refresh_token'],
+		},
+		where: {email: email},
+	});
+	if (user) throw new AppError(HTTP_STATUS.CONFLICT, 'Email alredy exist!, Please try with different email.');
+	res.status(HTTP_STATUS.NO_CONTENT).send();
 };

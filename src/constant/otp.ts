@@ -6,6 +6,7 @@ const OTP = {
 		REGISTER: 'REGISTER',
 		LOGIN: 'LOGIN',
 		RESET_PASSWORD: 'RESET_PASSWORD',
+		UPDATE_EMAIL: 'UPDATE_EMAIL',
 	},
 } as const;
 

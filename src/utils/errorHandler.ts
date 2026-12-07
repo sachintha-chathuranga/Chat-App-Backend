@@ -13,10 +13,10 @@ const handleError = (error: any, req: Request, res: Response) => {
 		console.error('Invalid API key');
 	} else if (error instanceof Brevo.TooManyRequestsError) {
 		const retryAfter = error?.rawResponse?.headers.get('retry-after');
-		console.error(`Rate limited. Retry after ${retryAfter} seconds`);
-		return res.status(HTTP_STATUS.BAD_REQUEST).json(error.message);
+		console.error(error.message);
+		return res.status(HTTP_STATUS.BAD_REQUEST).json(`Rate limited. Retry after ${retryAfter} seconds`);
 	} else if (error instanceof BrevoError) {
-		return res.status(HTTP_STATUS.BAD_REQUEST).json('Unable to resend the verification code.');
+		return res.status(HTTP_STATUS.BAD_REQUEST).json('Unable to send the verification code.');
 	}
 	if (env.NODE_ENV !== 'development') {
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json('Internal server error!');

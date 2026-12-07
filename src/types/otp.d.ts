@@ -1,4 +1,4 @@
-export type OTP_PURPOSE = 'REGISTER' | 'LOGIN' | 'RESET_PASSWORD';
+export type OTP_PURPOSE = 'REGISTER' | 'LOGIN' | 'RESET_PASSWORD' | 'UPDATE_EMAIL';
 
 export type OtpAttributes = {
 	id: number;
