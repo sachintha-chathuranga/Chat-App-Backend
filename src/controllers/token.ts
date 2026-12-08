@@ -50,7 +50,7 @@ export const updateMobileAccessToken = async (req: Request, res: Response) => {
 		},
 		where: {refresh_token: refreshToken},
 	});
-	if (!user) throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found!');
+	if (!user) throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found while updateMobileAccessToken!');
 	jwt.verify(
 		refreshToken,
 		env.REFRESH_TOKEN_SECRET,
