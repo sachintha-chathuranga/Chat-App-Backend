@@ -13,3 +13,4 @@ dist/
 *.log
 
 email-verification.html
+firebase-adminsdk.json

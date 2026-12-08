@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import type {CorsOptions} from 'cors';
 import cors from 'cors';
 import express from 'express';
+import helmet from 'helmet';
 import {createServer} from 'http';
 import {connectDB} from './config/db';
 import env from './config/env';
@@ -9,9 +10,9 @@ import verifyJWT from './middleware/verifyJwT';
 import authRout from './router/auth';
 import awsRout from './router/aws';
 import messagesRout from './router/messages';
+import notificationRout from './router/notification';
 import usersRout from './router/users';
 import initializeSocket from './socket';
-import helmet from 'helmet';
 
 const restApp = express();
 
@@ -47,6 +48,7 @@ restApp.use(express.json({limit: '100kb'}));
 restApp.use('/api/auth', authRout);
 
 restApp.use(verifyJWT);
+restApp.use('/api/notifications', notificationRout);
 restApp.use('/api/users', usersRout);
 restApp.use('/api/messages', messagesRout);
 restApp.use('/api/aws', awsRout);

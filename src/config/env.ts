@@ -34,6 +34,7 @@ const env = {
 	BREVO_API_KEY: requiredEnv('BREVO_API_KEY'),
 	BREVO_SMS_SENDER: requiredEnv('BREVO_SMS_SENDER'),
 	BREVO_MAIL_SENDER: requiredEnv('BREVO_MAIL_SENDER'),
+	FIREBASE_SERVICE_ACCOUNT_JSON: requiredEnv('FIREBASE_SERVICE_ACCOUNT_JSON'),
 };
 
 export default env;

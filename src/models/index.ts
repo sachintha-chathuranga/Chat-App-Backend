@@ -1,3 +1,4 @@
+import Device from './Device';
 import Message from './Message';
 import OtpVerification from './Otp';
 import User from './User';
@@ -16,6 +17,20 @@ Message.belongsTo(User, {
 	as: 'sender',
 });
 
+// A user can have many devices
+User.hasMany(Device, {
+	foreignKey: 'user_id',
+	as: 'loggingDevices',
+	onDelete: 'CASCADE',
+	onUpdate: 'CASCADE',
+});
+
+// Each device has one owner
+Device.belongsTo(User, {
+	foreignKey: 'user_id',
+	as: 'owner',
+});
+
 // A user can receive many messages
 User.hasMany(Message, {
 	foreignKey: 'receiver_id',
@@ -30,4 +45,4 @@ Message.belongsTo(User, {
 	as: 'receiver',
 });
 
-export default {User, Message, OtpVerification};
+export default {User, Message, OtpVerification, Device};

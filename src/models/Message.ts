@@ -7,6 +7,11 @@ interface MessageCreationAttributes extends Optional<MessageAttributes, 'is_read
 const Message = db.define<Model<MessageAttributes, MessageCreationAttributes>>(
 	'message',
 	{
+		id: {
+			type: DataTypes.INTEGER,
+			autoIncrement: true,
+			primaryKey: true,
+		},
 		sender_id: {
 			type: DataTypes.INTEGER,
 			allowNull: false,
