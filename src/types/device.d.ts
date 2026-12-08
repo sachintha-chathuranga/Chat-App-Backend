@@ -3,10 +3,11 @@ export type DeviceAttributes = {
 	user_id: number;
 	fcm_token: string;
 	platform: string;
+	device_id: string;
 };
 
 export type NotificationPayload = {
-	token: string;
+	tokens: string[];
 	title: string;
 	body: string;
 	data?: Record<string, string>;

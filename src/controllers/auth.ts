@@ -12,6 +12,7 @@ import {EmailVerificationTemplate} from '../template/email-verification';
 import AppError from '../utils/appError';
 import {createToken} from '../utils/jwtCreator';
 import {isValidEmail, isValidOtp, isValidOtpPurpose, isValidPhone} from '../utils/validator';
+import {removeFCMToken} from './notification';
 
 // Only for web app
 export const signUp = async (req: Request, res: Response) => {
@@ -253,11 +254,11 @@ export const mobileSignUp = async (req: Request, res: Response) => {
 		});
 		return res.status(HTTP_STATUS.CREATED).json({user, accessToken, refreshToken});
 	}
-	throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found!');
+	throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found while mobile signUp!');
 };
 
 export const signOut = async (req: Request, res: Response) => {
-	const {userId} = req.body;
+	const {userId, deviceId} = req.body;
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['refresh_token', 'password'],
@@ -266,9 +267,10 @@ export const signOut = async (req: Request, res: Response) => {
 	});
 	if (user) {
 		await user.update({status: false, refresh_token: null});
+		await removeFCMToken(deviceId);
 		return res.status(HTTP_STATUS.NO_CONTENT).send();
 	}
-	throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found!');
+	throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found when signOUt!');
 };
 export const checkPhone = async (req: Request, res: Response) => {
 	const {phone} = req.params;

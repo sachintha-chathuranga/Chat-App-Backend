@@ -1,10 +1,10 @@
 import admin from '../config/firebase';
 import {NotificationPayload} from '../types/device';
 
-export async function sendNotification({token, title, body, data = {}}: NotificationPayload) {
+export async function sendNotifications({tokens, title, body, data = {}}: NotificationPayload) {
 	try {
-		const response = await admin.messaging().send({
-			token,
+		const response = await admin.messaging().sendEachForMulticast({
+			tokens,
 			notification: {
 				title,
 				body,
@@ -19,8 +19,8 @@ export async function sendNotification({token, title, body, data = {}}: Notifica
 			},
 		});
 
-		console.log('Notification sent:', response);
-
+		console.log('Successful notifications:', response.successCount);
+		console.log('Failed notifications:', response.failureCount);
 		return response;
 	} catch (error) {
 		console.error('Notification error:', error);

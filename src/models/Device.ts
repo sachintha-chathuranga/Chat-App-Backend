@@ -14,6 +14,7 @@ const Device = db.define<Model<DeviceAttributes, DeviceCreationAttributes>>(
 		},
 		user_id: {
 			type: DataTypes.INTEGER,
+			allowNull: false,
 			references: {
 				model: 'users',
 				key: 'user_id',
@@ -22,14 +23,27 @@ const Device = db.define<Model<DeviceAttributes, DeviceCreationAttributes>>(
 			onUpdate: 'CASCADE',
 		},
 		fcm_token: {
-			type: DataTypes.STRING,
+			type: DataTypes.TEXT,
+			allowNull: false,
 		},
 		platform: {
-			type: DataTypes.STRING,
+			type: DataTypes.STRING(20),
+			allowNull: true,
+		},
+		device_id: {
+			type: DataTypes.STRING(255),
+			allowNull: false,
+			unique: true,
 		},
 	},
 	{
 		timestamps: true,
+		indexes: [
+			{
+				unique: true,
+				fields: ['device_id'],
+			},
+		],
 	}
 );
 

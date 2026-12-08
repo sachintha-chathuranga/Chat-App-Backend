@@ -4,7 +4,7 @@ import snakeKeys from 'snakecase-keys';
 import db from '../config/db';
 import HTTP_STATUS from '../constant/httpStatus';
 import models from '../models';
-import {sendNotification} from '../service/notificationService';
+import {sendNotifications} from '../service/notificationService';
 import AppError from '../utils/appError';
 import {isValidMessage} from '../utils/validator';
 
@@ -16,20 +16,40 @@ export const createMsg = async (req: Request, res: Response) => {
 		throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Message must contain between 1 and 1000 characters.');
 	if (req.user?.user_id !== sender_id) throw new AppError(HTTP_STATUS.UNAUTHORIZED, 'Permission deneid.');
 	const newMsg = await models.Message.create({...snakeKeys(req.body)});
-	const receiver = await models.Device.findOne({
-		where: {user_id: receiver_id},
+	const devices = await models.Device.findAll({
+		attributes: ['fcm_token'],
+		where: {
+			user_id: receiver_id,
+		},
 	});
-	if (receiver) {
-		await sendNotification({
-			token: receiver?.dataValues.fcm_token,
+
+	const tokens = devices.map((device) => device.dataValues.fcm_token);
+	if (devices.length > 0) {
+		const response = await sendNotifications({
+			tokens,
 			title: 'New message',
-			body: 'You received a new message',
+			body: message,
 			data: {
 				type: 'CHAT_MESSAGE',
 				chatId: String(newMsg.dataValues.id),
 				senderId: sender_id,
 			},
 		});
+		for (let i = 0; i < response.responses.length; i++) {
+			const result = response.responses[i];
+			console.log(result.error?.code);
+			if (
+				!result.success &&
+				(result.error?.code === 'messaging/registration-token-not-registered' ||
+					result.error?.code === 'messaging/invalid-registration-token')
+			) {
+				await models.Device.destroy({
+					where: {
+						id: devices[i].dataValues.id,
+					},
+				});
+			}
+		}
 	}
 	!newMsg
 		? res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json('Message not store!')

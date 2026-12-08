@@ -44,6 +44,7 @@ export const updateAccessToken = async (req: Request, res: Response) => {
 export const updateMobileAccessToken = async (req: Request, res: Response) => {
 	const {refreshToken} = req.body;
 	if (!refreshToken) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Refresh token missing!');
+	console.log('After refresh token missing');
 	const user = await models.User.findOne({
 		attributes: {
 			exclude: ['refresh_token', 'password'],
