@@ -24,7 +24,7 @@ const router = express.Router();
 router.route('/sign-up').post(validation, tryCatch(signUp));
 router.route('/sign-in').post(tryCatch(signIn));
 router.route('/update-token').put(tryCatch(updateAccessToken));
-router.route('/sign-out').post(verifyJWT, clearCookie, tryCatch(signOut));
+router.route('/sign-out').post(clearCookie, tryCatch(signOut));
 
 // Mobile routes
 router.route('/send-phone-otp').post(tryCatch(sendPhoneOTP));
