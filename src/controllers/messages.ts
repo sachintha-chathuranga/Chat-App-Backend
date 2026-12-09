@@ -36,7 +36,7 @@ export const createMsg = async (req: Request, res: Response) => {
 			data: {
 				type: 'CHAT_MESSAGE',
 				chatId: String(newMsg.dataValues.id),
-				senderId: sender_id,
+				senderId: String(sender_id),
 			},
 		});
 
