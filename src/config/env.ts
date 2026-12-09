@@ -28,7 +28,7 @@ const env = {
 	S3_BUCKET: requiredEnv('S3_BUCKET'),
 	ACCESS_TOKEN_SECRET: requiredEnv('ACCESS_TOKEN_SECRET'),
 	REFRESH_TOKEN_SECRET: requiredEnv('REFRESH_TOKEN_SECRET'),
-	WHITE_LIST: [requiredEnv('FRONTEND_WEB_URL')],
+	WHITE_LIST: [requiredEnv('FRONTEND_WEB_URL'), 'http://localhost:3000', 'http://192.168.42.126:3000'],
 	NODE_ENV: requiredEnv('NODE_ENV'),
 	FRONTEND_WEB_URL: requiredEnv('FRONTEND_WEB_URL'),
 	BREVO_API_KEY: requiredEnv('BREVO_API_KEY'),

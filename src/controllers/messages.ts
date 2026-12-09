@@ -33,7 +33,7 @@ export const createMsg = async (req: Request, res: Response) => {
 			where: {user_id: sender_id},
 		});
 		if (user) {
-			const fullName = `${user?.dataValues.fname + user?.dataValues.lname}`;
+			const fullName = `${user?.dataValues.fname} ${user?.dataValues.lname}`;
 			const userStatus = user.dataValues.status ? 'Online' : 'Offline';
 			const response = await admin.messaging().sendEachForMulticast({
 				tokens,
