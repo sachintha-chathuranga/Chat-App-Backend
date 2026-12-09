@@ -267,7 +267,10 @@ export const signOut = async (req: Request, res: Response) => {
 	});
 	if (user) {
 		await user.update({status: false, refresh_token: null});
-		await removeFCMToken(deviceId);
+		// only for mobile signout request
+		if(deviceId){
+			await removeFCMToken(deviceId);
+		}
 		return res.status(HTTP_STATUS.NO_CONTENT).send();
 	}
 	throw new AppError(HTTP_STATUS.NOT_FOUND, 'User not found when signOUt!');
