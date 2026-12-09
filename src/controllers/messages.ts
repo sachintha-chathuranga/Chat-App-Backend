@@ -2,9 +2,9 @@ import {Request, Response} from 'express';
 import {Op, QueryTypes} from 'sequelize';
 import snakeKeys from 'snakecase-keys';
 import db from '../config/db';
+import admin from '../config/firebase';
 import HTTP_STATUS from '../constant/httpStatus';
 import models from '../models';
-import {sendNotifications} from '../service/notificationService';
 import AppError from '../utils/appError';
 import {isValidMessage} from '../utils/validator';
 
@@ -24,17 +24,22 @@ export const createMsg = async (req: Request, res: Response) => {
 	});
 
 	const tokens = devices.map((device) => device.dataValues.fcm_token);
+	console.log('FCM tokens for receiver.');
+	console.log(tokens);
 	if (devices.length > 0) {
-		const response = await sendNotifications({
+		const response = await admin.messaging().sendEachForMulticast({
 			tokens,
-			title: 'New message',
-			body: message,
+			notification: {
+				title: 'BlissChat Message',
+				body: message,
+			},
 			data: {
 				type: 'CHAT_MESSAGE',
 				chatId: String(newMsg.dataValues.id),
 				senderId: sender_id,
 			},
 		});
+
 		for (let i = 0; i < response.responses.length; i++) {
 			const result = response.responses[i];
 			console.log(result.error?.code);

@@ -64,12 +64,12 @@ export const sendPhoneOTP = async (req: Request, res: Response) => {
 	if (!phone) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Phone number missing.');
 	if (!isValidPhone(phone)) throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid Phone number');
 	const otp = crypto.randomInt(100000, 1000000).toString();
-	const response = await brevo.transactionalSms.sendAsyncTransactionalSms({
-		recipient: phone.replace(/\s/g, ''),
-		sender: env.BREVO_SMS_SENDER,
-		type: 'transactional',
-		content: `Your BlissChat verification code is ${otp}. It expires in 5 minutes.`,
-	});
+	// const response = await brevo.transactionalSms.sendAsyncTransactionalSms({
+	// 	recipient: phone.replace(/\s/g, ''),
+	// 	sender: env.BREVO_SMS_SENDER,
+	// 	type: 'transactional',
+	// 	content: `Your BlissChat verification code is ${otp}. It expires in 5 minutes.`,
+	// });
 	res.status(HTTP_STATUS.OK).json(`OTP send to ${phone}`);
 };
 

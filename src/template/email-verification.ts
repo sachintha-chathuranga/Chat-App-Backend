@@ -18,7 +18,7 @@ export const EmailVerificationTemplate = `
 						width="100%"
 						cellpadding="0"
 						cellspacing="0"
-						style="max-width: 480px; background-color: #ffffff; border-radius: 16px; overflow: hidden"
+						style="max-width: 480px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #cdcdcd;"
 					>
 						<!-- Header -->
 						<tr>
@@ -41,46 +41,47 @@ export const EmailVerificationTemplate = `
 							<td style="padding: 35px 30px 20px">
 								<h2 style="margin: 0 0 15px; font-size: 22px; color: #252538">Verify your email address</h2>
 
+								<!-- OTP -->
+									<div
+										style="
+											background-color: #f3f2ff;
+											border: 1px dashed #0083d3;
+											border-radius: 12px;
+											padding: 22px 15px;
+											text-align: center;
+											margin: 25px 0;
+										"
+									>
+										<p
+											style="
+												margin: 0 0 12px;
+												color: #666678;
+												font-size: 12px;
+												font-weight: bold;
+												letter-spacing: 1.5px;
+											"
+										>
+											YOUR VERIFICATION CODE
+										</p>
+	
+										<h1
+											style="
+												margin: 0;
+												color: #0083d3;
+												font-size: 34px;
+												letter-spacing: 10px;
+												font-weight: bold;
+											"
+										>
+											{{params.otp}}
+										</h1>
+									</div>
+
 								<p style="margin: 0 0 20px; font-size: 14px; line-height: 1.7; color: #666678">
-									Welcome to BlissChat! We're excited to have you here. Please use the verification code below
+									Welcome to BlissChat! We're excited to have you here. Please use the verification code above
 									to verify your email address.
 								</p>
 
-								<!-- OTP -->
-								<div
-									style="
-										background-color: #f3f2ff;
-										border: 1px dashed #0083d3;
-										border-radius: 12px;
-										padding: 22px 15px;
-										text-align: center;
-										margin: 25px 0;
-									"
-								>
-									<p
-										style="
-											margin: 0 0 12px;
-											color: #666678;
-											font-size: 12px;
-											font-weight: bold;
-											letter-spacing: 1.5px;
-										"
-									>
-										YOUR VERIFICATION CODE
-									</p>
-
-									<h1
-										style="
-											margin: 0;
-											color: #0083d3;
-											font-size: 34px;
-											letter-spacing: 10px;
-											font-weight: bold;
-										"
-									>
-										{{params.otp}}
-									</h1>
-								</div>
 
 								<p
 									style="
