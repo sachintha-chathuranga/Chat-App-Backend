@@ -22,37 +22,50 @@ export const createMsg = async (req: Request, res: Response) => {
 			user_id: receiver_id,
 		},
 	});
-
 	const tokens = devices.map((device) => device.dataValues.fcm_token);
 	console.log('FCM tokens for receiver.');
 	console.log(tokens);
 	if (devices.length > 0) {
-		const response = await admin.messaging().sendEachForMulticast({
-			tokens,
-			notification: {
-				title: 'BlissChat Message',
-				body: message,
+		const user = await models.User.findOne({
+			attributes: {
+				include: ['user_id', 'fname', 'lname', 'status', 'profil_pic'],
 			},
-			data: {
-				type: 'CHAT_MESSAGE',
-				chatId: String(newMsg.dataValues.id),
-				senderId: String(sender_id),
-			},
+			where: {user_id: sender_id},
 		});
+		if (user) {
+			const fullName = `${user?.dataValues.fname + user?.dataValues.lname}`;
+			const userStatus = user.dataValues.status ? 'Online' : 'Offline';
+			const response = await admin.messaging().sendEachForMulticast({
+				tokens,
+				notification: {
+					title: fullName,
+					body: message,
+				},
+				data: {
+					type: 'CHAT_MESSAGE',
+					senderId: String(sender_id),
+					fullName,
+					status: userStatus,
+					avatar: String(user.dataValues.profil_pic),
+				},
+			});
 
-		for (let i = 0; i < response.responses.length; i++) {
-			const result = response.responses[i];
-			console.log(result.error?.code);
-			if (
-				!result.success &&
-				(result.error?.code === 'messaging/registration-token-not-registered' ||
-					result.error?.code === 'messaging/invalid-registration-token')
-			) {
-				await models.Device.destroy({
-					where: {
-						id: devices[i].dataValues.id,
-					},
-				});
+			for (let i = 0; i < response.responses.length; i++) {
+				const result = response.responses[i];
+				console.log('Failed token index:', i);
+				console.log('Error:', result.error?.code);
+				console.log('Message:', result.error?.message);
+				if (
+					!result.success &&
+					(result.error?.code === 'messaging/registration-token-not-registered' ||
+						result.error?.code === 'messaging/invalid-registration-token')
+				) {
+					await models.Device.destroy({
+						where: {
+							id: devices[i].dataValues.id,
+						},
+					});
+				}
 			}
 		}
 	}
